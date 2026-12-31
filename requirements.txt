@@ -1,0 +1,6 @@
+Django>=6.0,<7.0
+channels>=4.2
+daphne>=4.1
+python-chess>=1.999
+whitenoise>=6.8
+Pillow>=11.0

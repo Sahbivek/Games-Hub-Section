@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Help &amp; Support — ChessArena{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h1>Help &amp; How to Play Online</h1>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2 class="card-title">How 2 Players Connect Instantly</h2>
+    <ol style="color:#d0ceca;font-size:14px;padding-left:20px;display:flex;flex-direction:column;gap:8px;margin:0;">
+      <li>Each player clicks <strong>Sign Up</strong> and enters a username, country, and either their <strong>Email</strong> or <strong>Mobile Number</strong>.</li>
+      <li>Go to <strong>Play</strong>, pick a time control (Bullet, Blitz, Rapid, or Unlimited), and either:
+        <ul>
+          <li>Click <strong>Quick Match</strong> to auto-pair online immediately, OR</li>
+          <li>Enter your friend's <strong>Email / Mobile Number / Username</strong> to send a direct challenge, OR</li>
+          <li>Click <strong>Create Private Link</strong> and share the 6-character code or link.</li>
+        </ul>
+      </li>
+      <li>Moves sync instantaneously over <strong>Django Channels WebSockets</strong> with zero delay!</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h2 class="card-title">Scoring, Countries &amp; Rematches</h2>
+    <ul style="color:#d0ceca;font-size:14px;padding-left:20px;display:flex;flex-direction:column;gap:8px;margin:0;">
+      <li>Your <strong>country flag</strong> appears beside your name on the board, in match history, and on the global leaderboard.</li>
+      <li>Every finished match updates both players' <strong>Won / Lost / Drawn</strong> counters, Win %, streaks, and <strong>ELO Rating</strong>.</li>
+      <li>Use <strong>Request Rematch</strong> on the Win/Loss popup to immediately swap colors and play again!</li>
+      <li>All game moves can be reviewed step-by-step or exported as a standard <strong>PGN</strong> file.</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

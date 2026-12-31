@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% load static chess_tags %}
+{% block title %}Game {{ game.code }} — ChessArena{% endblock %}
+
+{% block content %}
+<div class="waiting-banner" id="waitingBanner" style="display:{% if game.status == 'waiting' %}block{% else %}none{% endif %};">
+  <div style="font-weight:800;font-size:17px;">Waiting for your opponent to join…</div>
+  <div style="font-size:13px;color:#cfcdc8;margin-top:3px;">Share this room code or link with your friend — the match begins the instant they open it!</div>
+  <div class="share-code-box">
+    <span class="code-pill">{{ game.code }}</span>
+    <button type="button" id="copyLinkBtn" class="btn btn-primary btn-sm">Copy Link</button>
+    <a href="{% url 'chess:play' %}" class="btn btn-secondary btn-sm">Back to Lobby</a>
+  </div>
+</div>
+
+<div class="game-layout">
+  <!-- Left: Board + Player Bars -->
+  <div class="board-column">
+    <div class="player-bar" id="topPlayerBar">
+      <div class="player-bar-left">
+        <div class="avatar avatar-sm" id="topPlayerAvatar" style="background:#444;">?</div>
+        <div style="min-width:0;">
+          <div class="player-bar-name">
+            <span id="topPlayerName">Opponent</span>
+            <span id="topPlayerFlag"></span>
+          </div>
+          <div class="player-bar-rating" id="topPlayerRating"></div>
+          <div class="captured-strip" id="topCaptures"></div>
+        </div>
+      </div>
+      <div class="clock-box" id="topClock">--:--</div>
+    </div>
+
+    <div id="chessBoardContainer"></div>
+
+    <div class="player-bar" id="botPlayerBar">
+      <div class="player-bar-left">
+        <div class="avatar avatar-sm" id="botPlayerAvatar" style="background:#444;">?</div>
+        <div style="min-width:0;">
+          <div class="player-bar-name">
+            <span id="botPlayerName">You</span>
+            <span id="botPlayerFlag"></span>
+          </div>
+          <div class="player-bar-rating" id="botPlayerRating"></div>
+          <div class="captured-strip" id="botCaptures"></div>
+        </div>
+      </div>
+      <div class="clock-box" id="botClock">--:--</div>
+    </div>
+  </div>
+
+  <!-- Right: Move History, Chat & Controls -->
+  <aside class="side-panel">
+    <div class="panel-header">
+      <div>
+        <h3 id="gameStatusText">Connecting...</h3>
+        <div style="font-size:11px;color:#8b8984;font-weight:700;">Room {{ game.code }} • {{ game.time_control_label }} ({{ game.time_category }})</div>
+      </div>
+      <span class="latency-pill" id="latencyPill">● Connecting</span>
+    </div>
+
+    <div class="panel-tabs">
+      <button type="button" class="panel-tab active" data-tab="moves">Moves</button>
+      <button type="button" class="panel-tab" data-tab="chat">Chat</button>
+    </div>
+
+    <div class="moves-pane active" id="movesPane">
+      <div class="moves-scroll" id="movesScroll">
+        <table class="moves-table">
+          <tbody id="movesTableBody"></tbody>
+        </table>
+      </div>
+      <div class="review-controls">
+        <button type="button" class="icon-btn" id="navFirst" title="First move">|&lt;</button>
+        <button type="button" class="icon-btn" id="navPrev" title="Previous move">&lt;</button>
+        <button type="button" class="icon-btn" id="navNext" title="Next move">&gt;</button>
+        <button type="button" class="icon-btn" id="navLast" title="Live position">&gt;|</button>
+        <button type="button" class="icon-btn" id="flipBtn" title="Flip Board">⇅</button>
+        <button type="button" class="icon-btn" id="muteBtn" title="Toggle Sound">🔊</button>
+        <a href="{% url 'chess:game_pgn' game.code %}" class="icon-btn" title="Download PGN">PGN</a>
+      </div>
+    </div>
+
+    <div class="chat-pane" id="chatPane">
+      <div class="chat-messages" id="chatMessages"></div>
+      {% if request.user.is_authenticated %}
+      <div class="chat-quick">
+        <button type="button" class="quick-chip" data-quick-chat="Good luck! 🤝">Good luck!</button>
+        <button type="button" class="quick-chip" data-quick-chat="Nice move! 👏">Nice move!</button>
+        <button type="button" class="quick-chip" data-quick-chat="Good game! GG">GG!</button>
+      </div>
+      <form class="chat-form" id="chatForm">
+        <input type="text" id="chatInput" placeholder="Send a message..." maxlength="240" autocomplete="off" />
+        <button type="submit" class="btn btn-primary btn-sm">Send</button>
+      </form>
+      {% else %}
+      <div style="padding:10px;font-size:12px;color:#8b8984;text-align:center;">
+        <a href="{% url 'accounts:login' %}" style="color:var(--green);font-weight:700;">Log in</a> to chat with players.
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="draw-banner" id="drawBanner">
+      <span id="drawBannerText">Opponent offered a draw</span>
+      <div style="display:flex;gap:5px;">
+        <button type="button" id="acceptDrawBtn" class="btn btn-primary btn-sm">Accept</button>
+        <button type="button" id="declineDrawBtn" class="btn btn-secondary btn-sm">No</button>
+      </div>
+    </div>
+
+    <div class="game-controls">
+      <button type="button" id="drawBtn" class="btn btn-secondary btn-sm" {% if is_spectator %}disabled{% endif %}>½ Draw</button>
+      <button type="button" id="resignBtn" class="btn btn-danger btn-sm" {% if is_spectator %}disabled{% endif %}>🏳 Resign</button>
+      <a href="{% url 'chess:play' %}" class="btn btn-outline btn-sm">New</a>
+    </div>
+  </aside>
+</div>
+
+<!-- Dramatic Win / Loss / Draw Modal -->
+<div class="modal-backdrop" id="gameOverModal">
+  <div class="game-over-card" id="goCard">
+    <h2 class="go-result-title" id="goTitle">Game Over</h2>
+    <p class="go-reason" id="goReason"></p>
+    <div class="go-players" id="goPlayers"></div>
+    <div class="go-actions">
+      <button type="button" id="rematchBtn" class="btn btn-primary btn-block">↻ Request Rematch</button>
+      <a href="{% url 'chess:play' %}" class="btn btn-secondary btn-block">Play New Opponent</a>
+      <button type="button" id="closeModalBtn" class="btn btn-outline btn-block">Review Board</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  window.GAME_CONFIG = {
+    code: "{{ game.code }}",
+    viewerColor: {% if viewer_color %}"{{ viewer_color }}"{% else %}null{% endif %},
+    isSpectator: {{ is_spectator|yesno:"true,false" }},
+    currentUserId: {% if current_user_id %}{{ current_user_id }}{% else %}null{% endif %},
+    inviteUrl: "{{ invite_url|escapejs }}",
+  };
+</script>
+<script src="{% static 'js/pieces.js' %}?v=walnut-5"></script>
+<script src="{% static 'js/chess-lite.js' %}"></script>
+<script src="{% static 'js/chess-board.js' %}"></script>
+<script src="{% static 'js/game-ws.js' %}?v=2"></script>
+{% endblock %}

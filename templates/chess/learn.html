@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Learn Chess — ChessArena{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h1>Learn Chess Basics &amp; Strategy</h1>
+  <a href="{% url 'chess:puzzles' %}" class="btn btn-primary btn-sm">Practice Puzzles</a>
+</div>
+
+<div class="grid-3" style="margin-bottom:18px;">
+  <div class="card"><h3 class="card-title">♙ Pawn (1 pt)</h3><p style="color:#b0aea9;margin:0;font-size:14px;">Moves forward 1 square (or 2 on its first move). Captures diagonally. Reaches the 8th rank to promote to a Queen, Rook, Bishop, or Knight!</p></div>
+  <div class="card"><h3 class="card-title">♘ Knight (3 pts)</h3><p style="color:#b0aea9;margin:0;font-size:14px;">Moves in an "L" shape (2+1 squares) and is the only piece that can jump over other pieces. Great for forks!</p></div>
+  <div class="card"><h3 class="card-title">♗ Bishop (3 pts)</h3><p style="color:#b0aea9;margin:0;font-size:14px;">Slides diagonally across any number of open squares. Each player starts with a light-squared and dark-squared bishop.</p></div>
+  <div class="card"><h3 class="card-title">♖ Rook (5 pts)</h3><p style="color:#b0aea9;margin:0;font-size:14px;">Moves horizontally and vertically. Essential for castling, open files, and endgame checkmates.</p></div>
+  <div class="card"><h3 class="card-title">♕ Queen (9 pts)</h3><p style="color:#b0aea9;margin:0;font-size:14px;">The strongest piece on the board—combines the power of both Rook and Bishop along ranks, files, and diagonals.</p></div>
+  <div class="card"><h3 class="card-title">♔ King (Priceless)</h3><p style="color:#b0aea9;margin:0;font-size:14px;">Moves 1 square in any direction. Keep your king safe—if it is attacked with no escape, it's Checkmate!</p></div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2 class="card-title">Special Rules</h2>
+    <ul style="color:#d0ceca;font-size:14px;padding-left:18px;margin:0;display:flex;flex-direction:column;gap:8px;">
+      <li><strong>Castling:</strong> Move your king 2 squares toward an unmoved rook to tuck your king safely away.</li>
+      <li><strong>En Passant:</strong> Special pawn capture when an enemy pawn advances 2 squares beside yours.</li>
+      <li><strong>Pawn Promotion:</strong> Reaching the far rank lets you transform your pawn into a Queen, Rook, Bishop, or Knight.</li>
+      <li><strong>Draws:</strong> Stalemate, threefold repetition, insufficient material, 50-move rule, or mutual agreement.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2 class="card-title">Opening Principles</h2>
+    <ul style="color:#d0ceca;font-size:14px;padding-left:18px;margin:0;display:flex;flex-direction:column;gap:8px;">
+      <li>Control the center squares (<code>e4</code>, <code>d4</code>, <code>e5</code>, <code>d5</code>) early.</li>
+      <li>Develop your Knights and Bishops before bringing out the Queen.</li>
+      <li>Castle early to protect your King and connect your Rooks.</li>
+      <li>Never move the same piece twice without a tactical reason.</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

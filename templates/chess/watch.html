@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load chess_tags %}
+{% block title %}Watch Live Games — ChessArena{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h1>Watch Live Matches</h1>
+  <a href="{% url 'chess:play' %}" class="btn btn-primary btn-sm">Play a Game</a>
+</div>
+
+<div class="card" style="margin-bottom:20px;">
+  <h2 class="card-title">Live Ongoing Games ({{ live_games|length }})</h2>
+  <div class="grid-2">
+    {% for g in live_games %}
+      <a href="{% url 'chess:game_room' g.code %}" class="player-row" style="padding:14px;border:1px solid var(--border-subtle);">
+        <span class="badge badge-live">LIVE</span>
+        <div class="player-row-info">
+          <div class="player-row-name">
+            {% if g.white_player %}{% country_flag g.white_player.country 'sm' %} {{ g.white_player.username }}{% endif %}
+            <span style="color:#8b8984;">vs</span>
+            {% if g.black_player %}{% country_flag g.black_player.country 'sm' %} {{ g.black_player.username }}{% endif %}
+          </div>
+          <div class="player-row-sub">{{ g.time_control_label }} • {{ g.move_count }} moves • Room {{ g.code }}</div>
+        </div>
+        <span class="btn btn-secondary btn-sm">Spectate</span>
+      </a>
+    {% empty %}
+      <p style="color:#8b8984;margin:0;">No live games right now — start one in the Play lobby!</p>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card">
+  <h2 class="card-title">Recently Finished Games</h2>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>White</th><th>Black</th><th>Result</th><th>Reason</th><th>Time</th><th></th></tr></thead>
+      <tbody>
+        {% for g in recent_finished %}
+        <tr>
+          <td>{% if g.white_player %}{% country_flag g.white_player.country 'sm' %} <strong>{{ g.white_player.username }}</strong>{% endif %}</td>
+          <td>{% if g.black_player %}{% country_flag g.black_player.country 'sm' %} <strong>{{ g.black_player.username }}</strong>{% endif %}</td>
+          <td><span class="badge {% if g.result == '1/2-1/2' %}badge-draw{% else %}badge-win{% endif %}">{{ g.result }}</span></td>
+          <td style="color:#b0aea9;font-size:13px;">{{ g.reason_label }}</td>
+          <td style="color:#b0aea9;font-size:13px;">{{ g.time_control_label }}</td>
+          <td><a href="{% url 'chess:game_room' g.code %}" class="btn btn-secondary btn-sm">Review</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align:center;color:#8b8984;padding:20px;">No finished matches yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

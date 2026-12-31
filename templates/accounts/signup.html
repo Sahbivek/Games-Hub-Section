@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Sign Up — ChessArena{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-header">
+      <svg width="42" height="42" viewBox="0 0 32 32" fill="none" style="margin:0 auto;">
+        <path d="M16 3a4.5 4.5 0 0 0-2.6 8.17c-1.8 1.28-2.9 3.2-2.9 5.33 0 1.4.45 2.7 1.23 3.74L9 26h14l-2.73-5.76A6.1 6.1 0 0 0 21.5 16.5c0-2.13-1.1-4.05-2.9-5.33A4.5 4.5 0 0 0 16 3Z" fill="#3b6e4c"/>
+        <rect x="7" y="25.5" width="18" height="3.5" rx="1.5" fill="#242321"/>
+      </svg>
+      <h1>Create Your Account</h1>
+      <p>Sign up with your <strong>Email</strong> or <strong>Mobile Number</strong> and represent your country!</p>
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if request.GET.next %}
+        <input type="hidden" name="next" value="{{ request.GET.next }}" />
+      {% endif %}
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-error" style="margin-bottom:14px;">
+          {% for err in form.non_field_errors %}{{ err }}{% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="form-group">
+        <label for="{{ form.username.id_for_label }}">Player Username *</label>
+        {{ form.username }}
+        {% for err in form.username.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.country.id_for_label }}">Your Country * (flag shown on board &amp; leaderboard)</label>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span id="signupFlagPreview" class="flag-wrap flag-lg">
+            <img id="signupFlagImg" src="https://flagcdn.com/24x18/us.png" alt="US" width="28" height="21" />
+          </span>
+          {{ form.country }}
+        </div>
+        {% for err in form.country.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.email.id_for_label }}">Email Address</label>
+        {{ form.email }}
+        {% for err in form.email.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.phone_number.id_for_label }}">Mobile Number</label>
+        {{ form.phone_number }}
+        <div class="form-hint">Provide at least an Email or Mobile Number (or both).</div>
+        {% for err in form.phone_number.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+      </div>
+
+      <div class="grid-2" style="gap:10px;">
+        <div class="form-group">
+          <label for="{{ form.password1.id_for_label }}">Password *</label>
+          {{ form.password1 }}
+          {% for err in form.password1.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.password2.id_for_label }}">Confirm *</label>
+          {{ form.password2 }}
+          {% for err in form.password2.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top:8px;">
+        Sign Up &amp; Play Online
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      Already have an account? <a href="{% url 'accounts:login' %}">Log In</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function(){
+    const sel = document.getElementById('id_country');
+    const img = document.getElementById('signupFlagImg');
+    function upd(){
+      if(!sel || !img) return;
+      const code = (sel.value || 'us').toLowerCase();
+      img.src = `https://flagcdn.com/24x18/${code}.png`;
+      img.alt = code.toUpperCase();
+    }
+    sel?.addEventListener('change', upd);
+    upd();
+  })();
+</script>
+{% endblock %}

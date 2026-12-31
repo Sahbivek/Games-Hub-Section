@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Train vs Computer — ChessArena{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h1>Train vs Computer</h1>
+  <span class="badge badge-win">Instant Offline Play</span>
+</div>
+
+<div class="game-layout">
+  <div class="board-column">
+    <div class="player-bar">
+      <div class="player-bar-left">
+        <div class="avatar avatar-sm" style="background:#555;">AI</div>
+        <div>
+          <div class="player-bar-name">ChessArena Bot</div>
+          <div class="player-bar-rating" id="trainStatus">Your turn!</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" id="trainFlipBtn" class="btn btn-secondary btn-sm">⇅ Flip</button>
+        <button type="button" id="trainRestartBtn" class="btn btn-primary btn-sm">New Game</button>
+      </div>
+    </div>
+    <div id="trainBoard"></div>
+  </div>
+
+  <aside class="side-panel" style="min-height:420px;">
+    <div class="panel-header"><h3>Bot Settings</h3></div>
+    <div style="padding:14px;border-bottom:1px solid var(--border-subtle);">
+      <div style="font-size:12px;font-weight:700;color:#b0aea9;margin-bottom:8px;">DIFFICULTY</div>
+      <div class="tc-grid" style="margin-bottom:12px;">
+        <button type="button" class="tc-btn" data-bot-level="0"><strong>Easy</strong><span>Random</span></button>
+        <button type="button" class="tc-btn selected" data-bot-level="1"><strong>Medium</strong><span>Tactical</span></button>
+        <button type="button" class="tc-btn" data-bot-level="2"><strong>Hard</strong><span>Deep</span></button>
+      </div>
+      <div style="font-size:12px;font-weight:700;color:#b0aea9;margin-bottom:8px;">PLAY AS</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" class="tc-btn selected" data-bot-color="w"><strong>♔ White</strong><span>Move First</span></button>
+        <button type="button" class="tc-btn" data-bot-color="b"><strong>♚ Black</strong><span>Respond</span></button>
+      </div>
+    </div>
+    <div class="moves-scroll">
+      <table class="moves-table"><tbody id="trainMoves"></tbody></table>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/pieces.js' %}?v=walnut-5"></script>
+<script src="{% static 'js/chess-lite.js' %}"></script>
+<script src="{% static 'js/chess-board.js' %}"></script>
+<script src="{% static 'js/train.js' %}"></script>
+{% endblock %}

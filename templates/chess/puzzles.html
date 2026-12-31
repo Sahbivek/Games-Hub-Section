@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Puzzles — ChessArena{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h1>Tactical Chess Puzzles</h1>
+  <div style="display:flex;gap:14px;font-weight:800;font-size:14px;">
+    <span>Solved: <strong id="puzzleSolvedCount" style="color:var(--green);">0</strong></span>
+    <span>Streak: <strong id="puzzleStreak" style="color:var(--amber);">0</strong> 🔥</span>
+  </div>
+</div>
+
+<div class="game-layout">
+  <div class="board-column">
+    <div id="puzzleBoard"></div>
+  </div>
+  <div class="card">
+    <h2 id="puzzleTitle" class="card-title" style="font-size:22px;">Loading...</h2>
+    <div id="puzzleMeta" style="color:#b0aea9;font-size:13px;font-weight:700;margin-bottom:14px;"></div>
+    <div id="puzzleFeedback" class="alert alert-info" style="margin-bottom:14px;">Find the winning move!</div>
+    <div id="puzzleHintText" style="display:none;background:rgba(245,158,11,0.12);border-left:3px solid var(--amber);padding:10px 12px;border-radius:6px;font-size:13px;margin-bottom:14px;"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+      <button type="button" id="puzzleHintBtn" class="btn btn-secondary">💡 Hint</button>
+      <button type="button" id="puzzleRetryBtn" class="btn btn-outline">↻ Retry</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button type="button" id="puzzlePrevBtn" class="btn btn-secondary">← Previous</button>
+      <button type="button" id="puzzleNextBtn" class="btn btn-primary">Next Puzzle →</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>window.PUZZLES_DATA = {{ puzzles_json|safe }};</script>
+<script src="{% static 'js/pieces.js' %}?v=walnut-5"></script>
+<script src="{% static 'js/chess-lite.js' %}"></script>
+<script src="{% static 'js/chess-board.js' %}"></script>
+<script src="{% static 'js/puzzles.js' %}"></script>
+{% endblock %}

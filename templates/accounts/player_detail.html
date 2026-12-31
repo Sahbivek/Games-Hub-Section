@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load chess_tags %}
+{% block title %}{{ profile_player.username }} — Player Stats{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div style="display:flex;align-items:center;gap:14px;">
+    <div class="avatar avatar-lg" style="background:{{ profile_player.avatar_color }};">{{ profile_player.initials }}</div>
+    <div>
+      <h1 style="display:flex;align-items:center;gap:10px;margin:0;">
+        {{ profile_player.username }}
+        {% country_flag profile_player.country 'lg' %}
+      </h1>
+      <div style="color:#b0aea9;font-size:14px;font-weight:600;margin-top:3px;">
+        {{ profile_player.country_name }} • Rating <strong style="color:#fff;">{{ profile_player.rating }}</strong>
+        {% if profile_player.bio %} • {{ profile_player.bio }}{% endif %}
+      </div>
+    </div>
+  </div>
+  {% if request.user.is_authenticated and not is_own_profile %}
+    <form method="post" action="{% url 'chess:challenge_player' %}">
+      {% csrf_token %}
+      <input type="hidden" name="identifier" value="{{ profile_player.username }}" />
+      <input type="hidden" name="time_control" value="300" />
+      <input type="hidden" name="increment" value="3" />
+      <button type="submit" class="btn btn-primary">⚔ Challenge {{ profile_player.username }}</button>
+    </form>
+  {% elif is_own_profile %}
+    <a href="{% url 'accounts:profile' %}" class="btn btn-secondary">Edit Profile</a>
+  {% endif %}
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card"><div class="num" style="color:#9fe05f;">{{ profile_player.wins }}</div><div class="lbl">Won</div></div>
+  <div class="stat-card"><div class="num" style="color:#ff8e7e;">{{ profile_player.losses }}</div><div class="lbl">Lost</div></div>
+  <div class="stat-card"><div class="num" style="color:#d6d4d0;">{{ profile_player.draws }}</div><div class="lbl">Drawn</div></div>
+  <div class="stat-card"><div class="num">{{ profile_player.win_rate }}%</div><div class="lbl">Win Rate</div></div>
+</div>
+
+<div class="card">
+  <h2 class="card-title">Recent Games</h2>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Opponent</th><th>Country</th><th>Result</th><th>ELO</th><th>Reason</th><th></th></tr></thead>
+      <tbody>
+        {% for h in history %}
+        <tr>
+          <td>{% if h.opponent %}<a href="{% url 'accounts:player_detail' h.opponent.username %}" style="font-weight:700;">{{ h.opponent.username }}</a>{% else %}—{% endif %}</td>
+          <td>{% if h.opponent %}{% country_flag h.opponent.country 'sm' %} {{ h.opponent.country_name }}{% endif %}</td>
+          <td>
+            {% if h.outcome == 'WIN' %}<span class="badge badge-win">WON</span>
+            {% elif h.outcome == 'LOSS' %}<span class="badge badge-loss">LOST</span>
+            {% elif h.outcome == 'LIVE' %}<span class="badge badge-live">LIVE</span>
+            {% else %}<span class="badge badge-draw">DRAW</span>{% endif %}
+          </td>
+          <td><span class="{% if h.rating_change > 0 %}delta-pos{% elif h.rating_change < 0 %}delta-neg{% else %}delta-zero{% endif %}">{{ h.rating_change|signed_int }}</span></td>
+          <td style="font-size:12px;color:#b0aea9;">{{ h.game.reason_label|default:"In Progress" }}</td>
+          <td><a href="{% url 'chess:game_room' h.game.code %}" class="btn btn-secondary btn-sm">View</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align:center;color:#8b8984;padding:22px;">No completed matches yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
