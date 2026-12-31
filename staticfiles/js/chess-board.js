@@ -1,15 +1,17 @@
-// Reusable interactive ChessBoard renderer (drag-and-drop + click-to-move + promotion picker).
+// Reusable interactive ChessBoard renderer (drag-and-drop + click-to-move + clear step-by-step guide + promotion picker).
 window.ChessBoardUI = class ChessBoardUI {
   constructor(containerEl, opts = {}) {
     this.el = containerEl;
     this.orientation = opts.orientation || "w"; // 'w' or 'b'
     this.interactive = opts.interactive !== false;
+    this.showGuide = opts.showGuide !== undefined ? opts.showGuide : this.interactive;
     this.onMove = opts.onMove || (() => {});
     this.fen = opts.fen || "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
     this.legalMoves = {};
     this.lastMove = null; // {from, to}
     this.checkSquare = null;
     this.selectedSq = null;
+    this.hoverSq = null;
     this.pendingPromo = null;
     this.canMoveColor = opts.canMoveColor || null; // 'w', 'b', 'both', or null
     this.dragState = null;
@@ -19,19 +21,24 @@ window.ChessBoardUI = class ChessBoardUI {
   }
 
   _buildShell() {
-    this.el.classList.add("board-shell");
+    this.el.classList.add("board-outer-wrap");
     this.el.innerHTML = `
-      <div class="chess-board" data-role="board"></div>
-      <div class="promo-overlay" data-role="promo">
-        <div class="promo-box">
-          <h4>Promote Pawn</h4>
-          <div class="promo-choices" data-role="promo-choices"></div>
+      <div class="board-shell">
+        <div class="chess-board" data-role="board"></div>
+        <div class="promo-overlay" data-role="promo">
+          <div class="promo-box">
+            <h4>Promote Pawn</h4>
+            <div class="promo-choices" data-role="promo-choices"></div>
+          </div>
         </div>
       </div>
+      ${this.showGuide ? `<div class="move-guide-bar" data-role="guide"></div>` : ""}
     `;
+    this.boardShellEl = this.el.querySelector(".board-shell");
     this.boardEl = this.el.querySelector('[data-role="board"]');
     this.promoEl = this.el.querySelector('[data-role="promo"]');
     this.promoChoicesEl = this.el.querySelector('[data-role="promo-choices"]');
+    this.guideEl = this.el.querySelector('[data-role="guide"]');
   }
 
   parseFenBoard(fen) {
@@ -70,6 +77,7 @@ window.ChessBoardUI = class ChessBoardUI {
     if (checkSquare !== undefined) this.checkSquare = checkSquare;
     if (canMoveColor !== undefined) this.canMoveColor = canMoveColor;
     this.selectedSq = null;
+    this.hoverSq = null;
     this.render();
   }
 
@@ -93,6 +101,7 @@ window.ChessBoardUI = class ChessBoardUI {
     }
 
     this.selectedSq = null;
+    this.hoverSq = null;
     this.onMove(from, to, null);
     return true;
   }
@@ -111,8 +120,8 @@ window.ChessBoardUI = class ChessBoardUI {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "promo-btn";
-      btn.title = o.label;
-      btn.innerHTML = window.CHESS_PIECES.get(prefix + o.code.toUpperCase());
+      btn.title = `Promote to ${o.label}`;
+      btn.innerHTML = `${window.CHESS_PIECES.get(prefix + o.code.toUpperCase())}<span class="promo-lbl">${o.label}</span>`;
       btn.addEventListener("click", () => {
         this.promoEl.classList.remove("show");
         this.selectedSq = null;
@@ -121,6 +130,94 @@ window.ChessBoardUI = class ChessBoardUI {
       this.promoChoicesEl.appendChild(btn);
     });
     this.promoEl.classList.add("show");
+  }
+
+  _classifyMove(tInfo, boardMap) {
+    if (tInfo.is_castle) return "castle";
+    if (tInfo.is_en_passant) return "en-passant";
+    if (tInfo.is_promotion) return tInfo.is_capture || boardMap[tInfo.to] ? "promo-capture" : "promo";
+    if (tInfo.is_capture || boardMap[tInfo.to]) return "capture";
+    return "move";
+  }
+
+  _renderGuide(boardMap) {
+    if (!this.guideEl) return;
+    const focusSq = this.selectedSq || this.hoverSq;
+    const focusChar = focusSq ? boardMap[focusSq] : null;
+    const info = focusChar && window.CHESS_PIECES.getInfo ? window.CHESS_PIECES.getInfo(focusChar) : null;
+
+    if (!focusSq || !info) {
+      this.guideEl.innerHTML = `
+        <div class="mg-default">
+          <span class="mg-prompt">Select any piece to view its legal steps</span>
+          <div class="mg-legend">
+            <span class="mg-leg-item"><i class="mg-dot move"></i>Move</span>
+            <span class="mg-leg-item"><i class="mg-dot capture"></i>Capture</span>
+            <span class="mg-leg-item"><i class="mg-dot castle"></i>Castle</span>
+            <span class="mg-leg-item"><i class="mg-dot ep"></i>En Passant</span>
+            <span class="mg-leg-item"><i class="mg-dot promo"></i>Promote</span>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    const targets = this.legalMoves[focusSq] || [];
+    const colorName = focusChar === focusChar.toUpperCase() ? "White" : "Black";
+    const pills = targets.slice(0, 12).map((t) => {
+      const kind = this._classifyMove(t, boardMap);
+      let prefix = "";
+      let cls = "mg-pill move";
+      let title = `Move to ${t.to}`;
+      if (kind === "castle") {
+        prefix = "⇄ ";
+        cls = "mg-pill castle";
+        title = `Castle to ${t.to}`;
+      } else if (kind === "en-passant") {
+        prefix = "EP ×";
+        cls = "mg-pill ep";
+        title = `En passant capture on ${t.to}`;
+      } else if (kind === "promo-capture") {
+        prefix = "★ ×";
+        cls = "mg-pill promo";
+        title = `Capture & promote on ${t.to}`;
+      } else if (kind === "promo") {
+        prefix = "★ ";
+        cls = "mg-pill promo";
+        title = `Promote on ${t.to}`;
+      } else if (kind === "capture") {
+        prefix = "×";
+        cls = "mg-pill capture";
+        title = `Capture on ${t.to}`;
+      }
+      return `<button type="button" class="${cls}" data-step-to="${t.to}" title="${title}">${prefix}${t.to}</button>`;
+    }).join("");
+    const extraCount = targets.length > 12 ? `<span class="mg-more">+${targets.length - 12} more</span>` : "";
+
+    this.guideEl.innerHTML = `
+      <div class="mg-active">
+        <div class="mg-piece-icon">${window.CHESS_PIECES.fromFenChar(focusChar)}</div>
+        <div class="mg-meta">
+          <div class="mg-title">
+            <strong>${colorName} ${info.name}</strong>
+            <span class="mg-sq-badge">${focusSq}</span>
+            <span class="mg-pts">${info.points}</span>
+            <span class="mg-count">${targets.length} legal step${targets.length === 1 ? "" : "s"}</span>
+          </div>
+          <div class="mg-rule">${info.shortRule}</div>
+          ${targets.length ? `<div class="mg-pills">${pills}${extraCount}</div>` : `<div class="mg-no-moves">No legal moves right now (blocked or protecting the King).</div>`}
+        </div>
+      </div>
+    `;
+
+    // Clicking a step pill executes that exact move directly when the piece is selected!
+    if (this.selectedSq) {
+      this.guideEl.querySelectorAll("[data-step-to]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          this._tryMove(this.selectedSq, btn.dataset.stepTo);
+        });
+      });
+    }
   }
 
   render() {
@@ -169,20 +266,61 @@ window.ChessBoardUI = class ChessBoardUI {
 
         const tInfo = targetMap[sq];
         if (tInfo) {
+          const kind = this._classifyMove(tInfo, boardMap);
+          sqEl.classList.add(`step-target-${kind}`);
           const marker = document.createElement("div");
-          marker.className = tInfo.is_capture || boardMap[sq] ? "legal-ring" : "legal-dot";
+          if (kind === "castle") {
+            marker.className = "legal-castle";
+            marker.title = "Castling move";
+            marker.textContent = "⇄";
+          } else if (kind === "en-passant") {
+            marker.className = "legal-ep";
+            marker.title = "En Passant capture";
+            marker.textContent = "EP";
+          } else if (kind === "promo" || kind === "promo-capture") {
+            marker.className = kind === "promo-capture" ? "legal-ring promo" : "legal-dot promo";
+            const badge = document.createElement("span");
+            badge.className = "legal-promo-star";
+            badge.textContent = "★";
+            sqEl.appendChild(badge);
+          } else if (kind === "capture") {
+            marker.className = "legal-ring";
+            marker.title = "Capture enemy piece";
+          } else {
+            marker.className = "legal-dot";
+            marker.title = `Move to ${sq}`;
+          }
           sqEl.appendChild(marker);
         }
 
         const pieceChar = boardMap[sq];
         if (pieceChar) {
           const pEl = document.createElement("div");
-          pEl.className = "piece-el";
+          pEl.className = "piece-el" + (this._canPickPiece(pieceChar) ? " movable" : "");
           pEl.innerHTML = window.CHESS_PIECES.fromFenChar(pieceChar);
+          const pInfo = window.CHESS_PIECES.getInfo ? window.CHESS_PIECES.getInfo(pieceChar) : null;
+          if (pInfo) {
+            const pColor = pieceChar === pieceChar.toUpperCase() ? "White" : "Black";
+            pEl.title = `${pColor} ${pInfo.name} (${pInfo.points}) — ${pInfo.direction}`;
+          }
           sqEl.appendChild(pEl);
 
           if (this._canPickPiece(pieceChar)) {
             pEl.addEventListener("pointerdown", (e) => this._startDrag(e, sq, pieceChar, pEl));
+            if (this.showGuide) {
+              pEl.addEventListener("pointerenter", () => {
+                if (!this.selectedSq && this.hoverSq !== sq) {
+                  this.hoverSq = sq;
+                  this._renderGuide(boardMap);
+                }
+              });
+              pEl.addEventListener("pointerleave", () => {
+                if (!this.selectedSq && this.hoverSq === sq) {
+                  this.hoverSq = null;
+                  this._renderGuide(boardMap);
+                }
+              });
+            }
           }
         }
 
@@ -193,6 +331,7 @@ window.ChessBoardUI = class ChessBoardUI {
 
     this.boardEl.innerHTML = "";
     this.boardEl.appendChild(frag);
+    this._renderGuide(boardMap);
   }
 
   _handleSquareClick(sq, boardMap) {
@@ -210,7 +349,7 @@ window.ChessBoardUI = class ChessBoardUI {
     }
   }
 
-  _startDrag(e, fromSq, fenChar, pieceEl) {
+  _startDrag(e, fromSq, fenChar) {
     if (e.button !== undefined && e.button !== 0) return;
     if (!this.legalMoves[fromSq]) return;
     e.preventDefault();
@@ -222,8 +361,8 @@ window.ChessBoardUI = class ChessBoardUI {
     ghost.innerHTML = window.CHESS_PIECES.fromFenChar(fenChar);
     const rect = this.boardEl.getBoundingClientRect();
     const sqSize = rect.width / 8;
-    ghost.style.width = `${sqSize * 0.95}px`;
-    ghost.style.height = `${sqSize * 0.95}px`;
+    ghost.style.width = `${sqSize * 0.98}px`;
+    ghost.style.height = `${sqSize * 0.98}px`;
     ghost.style.left = `${e.clientX}px`;
     ghost.style.top = `${e.clientY}px`;
     document.body.appendChild(ghost);
