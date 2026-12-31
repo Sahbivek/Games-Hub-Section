@@ -16,6 +16,11 @@
 <div class="game-layout">
   <!-- Left: Board + Player Bars -->
   <div class="board-column">
+    <div class="board-status-strip">
+      <div class="turn-pill white" id="turnIndicatorPill"><span class="turn-swatch"></span><span id="turnIndicatorText">White to Move</span></div>
+      <div class="check-alert-banner" id="checkAlertBanner" role="alert"></div>
+    </div>
+
     <div class="player-bar" id="topPlayerBar">
       <div class="player-bar-left">
         <div class="avatar avatar-sm" id="topPlayerAvatar" style="background:#444;">?</div>
@@ -119,6 +124,8 @@
 <!-- Dramatic Win / Loss / Draw Modal -->
 <div class="modal-backdrop" id="gameOverModal">
   <div class="game-over-card" id="goCard">
+    <div class="go-confetti" id="goConfetti" aria-hidden="true"></div>
+    <div class="go-badge-icon" id="goBadgeIcon">🏆</div>
     <h2 class="go-result-title" id="goTitle">Game Over</h2>
     <p class="go-reason" id="goReason"></p>
     <div class="go-players" id="goPlayers"></div>
@@ -141,8 +148,8 @@
     inviteUrl: "{{ invite_url|escapejs }}",
   };
 </script>
-<script src="{% static 'js/pieces.js' %}?v=premium-6"></script>
-<script src="{% static 'js/chess-lite.js' %}?v=premium-6"></script>
-<script src="{% static 'js/chess-board.js' %}?v=premium-6"></script>
-<script src="{% static 'js/game-ws.js' %}?v=premium-6"></script>
+<script src="{% static 'js/pieces.js' %}?v=premium-7"></script>
+<script src="{% static 'js/chess-lite.js' %}?v=premium-7"></script>
+<script src="{% static 'js/chess-board.js' %}?v=premium-7"></script>
+<script src="{% static 'js/game-ws.js' %}?v=premium-7"></script>
 {% endblock %}

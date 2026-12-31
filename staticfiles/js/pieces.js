@@ -88,7 +88,7 @@ window.CHESS_PIECES = (function () {
         <path d="M14 29.8L12 32.6h21l-2-2.8H14z" fill="url(#ca-w-body)"/>
         <path d="M10.5 14.3l3.5 3.1h17l3.5-3.1H10.5z" fill="url(#ca-w-gold)"/>
         <path d="M10.5 14.3V8.6h4.6v2.6h4.8V8.6h5.2v2.6h4.8V8.6h4.6v5.7h-24z" fill="url(#ca-w-body)"/>
-        <rect x="20.4" y="20.2" width="4.2" height="6.2" rx="2.1" fill="#8b6944" stroke="${W_STROKE}" stroke-width="1.15"/>
+        <path d="M21 26.8v-4.2a1.5 1.5 0 0 1 3 0v4.2h-3z" fill="#6d4f2f" stroke="${W_STROKE}" stroke-width="1.1"/>
         <path d="M16.8 19v8.8" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.82"/>
         <path d="M12.2 10.2v2.8" fill="none" stroke="#ffffff" stroke-width="1.3" opacity="0.85"/>
         <path d="M11.2 37.6h22.6" fill="none" stroke="#b99038" stroke-width="1.2"/>
@@ -174,7 +174,7 @@ window.CHESS_PIECES = (function () {
         <path d="M14 29.8L12 32.6h21l-2-2.8H14z" fill="url(#ca-b-body)"/>
         <path d="M10.5 14.3l3.5 3.1h17l3.5-3.1H10.5z" fill="url(#ca-b-gold)"/>
         <path d="M10.5 14.3V8.6h4.6v2.6h4.8V8.6h5.2v2.6h4.8V8.6h4.6v5.7h-24z" fill="url(#ca-b-body)"/>
-        <rect x="20.4" y="20.2" width="4.2" height="6.2" rx="2.1" fill="#0d0a08" stroke="#d8b560" stroke-width="1.05"/>
+        <path d="M21 26.8v-4.2a1.5 1.5 0 0 1 3 0v4.2h-3z" fill="#0d0a08" stroke="#d8b560" stroke-width="1.05"/>
         <path d="M16.8 19v8.8" fill="none" stroke="#e8dfd2" stroke-width="1.2" opacity="0.32"/>
         <path d="M14.2 29.8h16.6M11.2 37.6h22.6" fill="none" stroke="#f0d998" stroke-width="1" stroke-opacity="0.55"/>
       </g>

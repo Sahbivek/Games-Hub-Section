@@ -49,6 +49,11 @@
     goTitle: document.getElementById("goTitle"),
     goReason: document.getElementById("goReason"),
     goPlayers: document.getElementById("goPlayers"),
+    goBadgeIcon: document.getElementById("goBadgeIcon"),
+    goConfetti: document.getElementById("goConfetti"),
+    turnPill: document.getElementById("turnIndicatorPill"),
+    turnText: document.getElementById("turnIndicatorText"),
+    checkBanner: document.getElementById("checkAlertBanner"),
     rematchBtn: document.getElementById("rematchBtn"),
     statusText: document.getElementById("gameStatusText"),
     muteBtn: document.getElementById("muteBtn"),
@@ -313,6 +318,41 @@
       }
     }
 
+    // Prominent Turn Indicator Pill
+    if (els.turnPill && els.turnText) {
+      if (isWaiting) {
+        els.turnPill.className = "turn-pill waiting";
+        els.turnText.textContent = "Waiting for Opponent…";
+      } else if (isActive) {
+        const isMyTurn = !!(state.viewer_color && state.viewer_color === state.turn);
+        const turnName = state.turn === "w" ? "White" : "Black";
+        els.turnPill.className = `turn-pill ${state.turn === "w" ? "white" : "black"}${isMyTurn ? " is-you" : ""}`;
+        els.turnText.textContent = isMyTurn ? `Your Turn (${turnName})` : `${turnName}'s Turn`;
+      } else {
+        els.turnPill.className = "turn-pill finished";
+        els.turnText.textContent = `Game Over • ${state.result}`;
+      }
+    }
+
+    // Prominent Check / Checkmate / Draw Alert Banner
+    if (els.checkBanner) {
+      if (isFinished) {
+        els.checkBanner.className = "check-alert-banner show game-over";
+        els.checkBanner.textContent = state.result === "1/2-1/2"
+          ? `½ Draw — ${state.reason_label || state.result_reason}`
+          : `♛ ${state.reason_label === "Checkmate" ? "CHECKMATE!" : (state.reason_label || "Game Over")} ${state.winner_username ? `• ${state.winner_username} Won` : ""}`;
+      } else if (state.check_square) {
+        const checkedMyKing = !!(state.viewer_color && state.viewer_color === state.turn);
+        els.checkBanner.className = "check-alert-banner show in-check";
+        els.checkBanner.textContent = checkedMyKing
+          ? "⚠ CHECK! Protect your King!"
+          : `⚠ ${state.turn === "w" ? "White" : "Black"} King is in CHECK!`;
+      } else {
+        els.checkBanner.className = "check-alert-banner";
+        els.checkBanner.textContent = "";
+      }
+    }
+
     if (els.resignBtn) els.resignBtn.disabled = !(isActive && isPlayer);
     if (els.drawBtn) els.drawBtn.disabled = !(isActive && isPlayer);
 
@@ -350,30 +390,52 @@
 
     let cls = "draw";
     let title = "Game Drawn";
+    let icon = "🤝";
     if (isDraw) {
       cls = "draw";
       title = "Draw!";
+      icon = "🤝";
       ChessSound.draw();
     } else if (isPlayer) {
       if (iWon) {
         cls = "win";
-        title = "You Won! 🏆";
+        title = "Victory!";
+        icon = "🏆";
         ChessSound.win();
       } else {
         cls = "loss";
-        title = "You Lost";
+        title = "Defeat";
+        icon = "♟";
         ChessSound.loss();
       }
     } else {
       cls = "win";
       title = `${state.winner_username || "Winner"} Won!`;
+      icon = "👑";
       ChessSound.draw();
     }
 
     els.goCard.className = `game-over-card ${cls}`;
+    if (els.goBadgeIcon) els.goBadgeIcon.textContent = icon;
     els.goTitle.className = `go-result-title ${cls}`;
     els.goTitle.textContent = title;
     els.goReason.textContent = `by ${state.reason_label || state.result_reason} (${state.result})`;
+
+    if (els.goConfetti) {
+      els.goConfetti.innerHTML = "";
+      if (cls === "win") {
+        const colors = ["#5e9e73", "#eab308", "#f5ebd6", "#3b82f6", "#ef4444", "#c99b3b"];
+        for (let i = 0; i < 24; i++) {
+          const piece = document.createElement("span");
+          piece.className = "confetti-piece";
+          piece.style.left = `${(i * 4.2 + Math.random() * 4) % 98}%`;
+          piece.style.background = colors[i % colors.length];
+          piece.style.animationDelay = `${(Math.random() * 0.6).toFixed(2)}s`;
+          piece.style.animationDuration = `${(1.8 + Math.random() * 1.1).toFixed(2)}s`;
+          els.goConfetti.appendChild(piece);
+        }
+      }
+    }
 
     const w = state.white;
     const b = state.black;

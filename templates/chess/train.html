@@ -10,35 +10,64 @@
 
 <div class="game-layout">
   <div class="board-column">
-    <div class="player-bar">
+    <div class="board-status-strip">
+      <div class="turn-pill white is-you" id="trainTurnPill"><span class="turn-swatch"></span><span id="trainTurnText">Your Turn (White)</span></div>
+      <div class="check-alert-banner" id="trainCheckBanner" role="alert"></div>
+    </div>
+
+    <div class="player-bar" id="trainBotBar">
       <div class="player-bar-left">
-        <div class="avatar avatar-sm" style="background:#555;">AI</div>
-        <div>
+        <div class="avatar avatar-sm" style="background:#363431;">AI</div>
+        <div style="min-width:0;">
           <div class="player-bar-name">ChessArena Bot</div>
-          <div class="player-bar-rating" id="trainStatus">Your turn!</div>
+          <div class="player-bar-rating" id="trainBotMeta">Medium • Tactical AI</div>
+          <div class="captured-strip" id="trainBotCaptures"></div>
         </div>
       </div>
-      <div style="display:flex;gap:6px;">
-        <button type="button" id="trainFlipBtn" class="btn btn-secondary btn-sm">⇅ Flip</button>
-        <button type="button" id="trainRestartBtn" class="btn btn-primary btn-sm">New Game</button>
-      </div>
+      <div class="clock-box" id="trainBotClock">∞</div>
     </div>
+
     <div id="trainBoard"></div>
+
+    <div class="player-bar" id="trainYouBar">
+      <div class="player-bar-left">
+        <div class="avatar avatar-sm" style="background:var(--green);">YO</div>
+        <div style="min-width:0;">
+          <div class="player-bar-name">{% if request.user.is_authenticated %}{{ request.user.username }}{% else %}You{% endif %}</div>
+          <div class="player-bar-rating" id="trainStatus">Your turn!</div>
+          <div class="captured-strip" id="trainYouCaptures"></div>
+        </div>
+      </div>
+      <div class="clock-box" id="trainYouClock">∞</div>
+    </div>
   </div>
 
-  <aside class="side-panel" style="min-height:420px;">
-    <div class="panel-header"><h3>Bot Settings</h3></div>
-    <div style="padding:14px;border-bottom:1px solid var(--border-subtle);">
-      <div style="font-size:12px;font-weight:700;color:#b0aea9;margin-bottom:8px;">DIFFICULTY</div>
+  <aside class="side-panel" style="min-height:460px;">
+    <div class="panel-header">
+      <h3>Bot Settings</h3>
+      <div style="display:flex;gap:6px;">
+        <button type="button" id="trainFlipBtn" class="icon-btn" style="padding:5px 9px;">⇅ Flip</button>
+        <button type="button" id="trainRestartBtn" class="btn btn-primary btn-sm">New</button>
+      </div>
+    </div>
+    <div style="padding:14px;border-bottom:1px solid #e6e3dc;">
+      <div style="font-size:11.5px;font-weight:800;color:var(--text-muted);margin-bottom:7px;letter-spacing:0.04em;">DIFFICULTY</div>
       <div class="tc-grid" style="margin-bottom:12px;">
         <button type="button" class="tc-btn" data-bot-level="0"><strong>Easy</strong><span>Random</span></button>
         <button type="button" class="tc-btn selected" data-bot-level="1"><strong>Medium</strong><span>Tactical</span></button>
         <button type="button" class="tc-btn" data-bot-level="2"><strong>Hard</strong><span>Deep</span></button>
       </div>
-      <div style="font-size:12px;font-weight:700;color:#b0aea9;margin-bottom:8px;">PLAY AS</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div style="font-size:11.5px;font-weight:800;color:var(--text-muted);margin-bottom:7px;letter-spacing:0.04em;">PLAY AS</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
         <button type="button" class="tc-btn selected" data-bot-color="w"><strong>♔ White</strong><span>Move First</span></button>
         <button type="button" class="tc-btn" data-bot-color="b"><strong>♚ Black</strong><span>Respond</span></button>
+      </div>
+      <div style="font-size:11.5px;font-weight:800;color:var(--text-muted);margin-bottom:7px;letter-spacing:0.04em;">GAME TIMER</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
+        <button type="button" class="tc-btn selected" data-bot-time="0" style="padding:8px 4px;"><strong>∞</strong><span>None</span></button>
+        <button type="button" class="tc-btn" data-bot-time="180" style="padding:8px 4px;"><strong>3m</strong><span>Blitz</span></button>
+        <button type="button" class="tc-btn" data-bot-time="300" style="padding:8px 4px;"><strong>5m</strong><span>Blitz</span></button>
+        <button type="button" class="tc-btn" data-bot-time="600" style="padding:8px 4px;"><strong>10m</strong><span>Rapid</span></button>
       </div>
     </div>
     <div class="moves-scroll">
@@ -46,11 +75,25 @@
     </div>
   </aside>
 </div>
+
+<!-- Victory / Defeat / Draw Modal -->
+<div class="modal-backdrop" id="trainGameOverModal">
+  <div class="game-over-card" id="trainGoCard">
+    <div class="go-confetti" id="trainGoConfetti" aria-hidden="true"></div>
+    <div class="go-badge-icon" id="trainGoIcon">🏆</div>
+    <h2 class="go-result-title" id="trainGoTitle">Victory!</h2>
+    <p class="go-reason" id="trainGoReason"></p>
+    <div class="go-actions">
+      <button type="button" id="trainModalRematch" class="btn btn-primary btn-block">↻ Play Again</button>
+      <button type="button" id="trainModalReview" class="btn btn-outline btn-block">Review Board</button>
+    </div>
+  </div>
+</div>
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/pieces.js' %}?v=premium-6"></script>
-<script src="{% static 'js/chess-lite.js' %}?v=premium-6"></script>
-<script src="{% static 'js/chess-board.js' %}?v=premium-6"></script>
-<script src="{% static 'js/train.js' %}?v=premium-6"></script>
+<script src="{% static 'js/pieces.js' %}?v=premium-7"></script>
+<script src="{% static 'js/chess-lite.js' %}?v=premium-7"></script>
+<script src="{% static 'js/chess-board.js' %}?v=premium-7"></script>
+<script src="{% static 'js/train.js' %}?v=premium-7"></script>
 {% endblock %}

@@ -15,6 +15,8 @@ window.ChessBoardUI = class ChessBoardUI {
     this.pendingPromo = null;
     this.canMoveColor = opts.canMoveColor || null; // 'w', 'b', 'both', or null
     this.dragState = null;
+    this.prevFen = this.fen;
+    this.lastAnimatedKey = null;
 
     this._buildShell();
     this.render();
@@ -70,7 +72,11 @@ window.ChessBoardUI = class ChessBoardUI {
     this.render();
   }
 
-  setState({ fen, legalMoves, lastMove, checkSquare, canMoveColor }) {
+  setState({ fen, legalMoves, lastMove, checkSquare, canMoveColor, animate = true }) {
+    const prevBoardMap = this.parseFenBoard(this.fen);
+    const prevLastKey = this.lastMove ? `${this.lastMove.from}-${this.lastMove.to}` : null;
+    const fenChanged = fen !== undefined && fen !== this.fen;
+
     if (fen !== undefined) this.fen = fen;
     if (legalMoves !== undefined) this.legalMoves = legalMoves || {};
     if (lastMove !== undefined) this.lastMove = lastMove;
@@ -79,6 +85,47 @@ window.ChessBoardUI = class ChessBoardUI {
     this.selectedSq = null;
     this.hoverSq = null;
     this.render();
+
+    // Smooth slide animation for the newly moved piece
+    const nextLastKey = this.lastMove ? `${this.lastMove.from}-${this.lastMove.to}` : null;
+    if (animate && fenChanged && this.lastMove && nextLastKey !== prevLastKey && nextLastKey !== this.lastAnimatedKey) {
+      this.lastAnimatedKey = nextLastKey;
+      const hadCapture = !!(prevBoardMap[this.lastMove.to]);
+      this._animateMove(this.lastMove.from, this.lastMove.to, hadCapture);
+    }
+  }
+
+  _animateMove(fromSq, toSq, isCapture) {
+    if (!this.boardEl) return;
+    const fromEl = this.boardEl.querySelector(`[data-sq="${fromSq}"]`);
+    const toEl = this.boardEl.querySelector(`[data-sq="${toSq}"]`);
+    const pieceEl = toEl ? toEl.querySelector(".piece-el") : null;
+    if (!fromEl || !toEl || !pieceEl) return;
+
+    const fromRect = fromEl.getBoundingClientRect();
+    const toRect = toEl.getBoundingClientRect();
+    const dx = fromRect.left - toRect.left;
+    const dy = fromRect.top - toRect.top;
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+
+    pieceEl.style.transition = "none";
+    pieceEl.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1.06)`;
+    pieceEl.style.zIndex = "12";
+    // Force layout flush before triggering smooth slide
+    void pieceEl.offsetWidth;
+    pieceEl.style.transition = "transform 240ms cubic-bezier(0.22, 1, 0.36, 1)";
+    pieceEl.style.transform = "translate3d(0, 0, 0) scale(1)";
+
+    if (isCapture) {
+      toEl.classList.add("capture-flash");
+      setTimeout(() => toEl.classList.remove("capture-flash"), 320);
+    }
+
+    setTimeout(() => {
+      pieceEl.style.transition = "";
+      pieceEl.style.transform = "";
+      pieceEl.style.zIndex = "";
+    }, 260);
   }
 
   _canPickPiece(fenChar) {

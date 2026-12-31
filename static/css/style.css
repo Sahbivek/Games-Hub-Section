@@ -864,6 +864,137 @@ select option { background: #ffffff; color: var(--charcoal); }
 
 @keyframes pulseLow { from { filter: brightness(1); } to { filter: brightness(1.18); } }
 
+/* Board Status Strip: Prominent Turn Indicator & Check/Checkmate Alert */
+.board-status-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-height: 32px;
+}
+.turn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 800;
+  border: 1.5px solid #d5d0c6;
+  background: #ffffff;
+  color: var(--charcoal);
+  box-shadow: 0 2px 6px rgba(36, 35, 33, 0.06);
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+.turn-pill .turn-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid #241811;
+  background: #fffdf5;
+  flex-shrink: 0;
+}
+.turn-pill.black .turn-swatch {
+  background: #1f1a16;
+  border-color: #cfa245;
+}
+.turn-pill.is-you {
+  border-color: var(--green);
+  background: var(--green-tint);
+  color: var(--green-dark);
+}
+.turn-pill.waiting {
+  border-color: #d9a036;
+  background: #fef6e4;
+  color: #7c5612;
+}
+.turn-pill.finished {
+  background: var(--charcoal);
+  border-color: var(--charcoal);
+  color: #f8f5ef;
+}
+.turn-pill.finished .turn-swatch {
+  background: #eab308;
+  border-color: #eab308;
+}
+
+.check-alert-banner {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+.check-alert-banner.show {
+  display: inline-flex;
+  animation: checkPulse 0.9s ease-in-out infinite alternate;
+}
+.check-alert-banner.in-check {
+  background: #b83a3a;
+  color: #ffffff;
+  border: 1.5px solid #f5b5b5;
+  box-shadow: 0 4px 12px rgba(184, 58, 58, 0.36);
+}
+.check-alert-banner.game-over {
+  background: #241811;
+  color: #fde047;
+  border: 1.5px solid #cfa245;
+  animation: none;
+}
+@keyframes checkPulse {
+  from { transform: scale(1); filter: brightness(1); }
+  to { transform: scale(1.04); filter: brightness(1.1); }
+}
+
+.sq.capture-flash::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(239, 68, 68, 0.65) 0%, rgba(239, 68, 68, 0) 75%);
+  z-index: 2;
+  pointer-events: none;
+  animation: capFade 0.32s ease-out forwards;
+}
+@keyframes capFade {
+  from { opacity: 1; transform: scale(0.7); }
+  to { opacity: 0; transform: scale(1.15); }
+}
+
+/* Victory Modal Icon & Confetti Celebration */
+.game-over-card {
+  position: relative;
+  overflow: hidden;
+}
+.go-badge-icon {
+  font-size: 46px;
+  line-height: 1;
+  margin-bottom: 6px;
+  filter: drop-shadow(0 4px 10px rgba(36, 24, 17, 0.2));
+}
+.go-confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.confetti-piece {
+  position: absolute;
+  top: -12px;
+  width: 8px;
+  height: 13px;
+  border-radius: 2px;
+  opacity: 0.92;
+  animation: confettiFall 2.2s ease-in forwards;
+}
+@keyframes confettiFall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(380px) rotate(540deg); opacity: 0; }
+}
+
 /* Chess Board (Walnut Brown + Cream) */
 .board-shell {
   position: relative;
@@ -1562,7 +1693,32 @@ select option { background: #ffffff; color: var(--charcoal); }
   .sidebar { transform: translateX(-100%); }
   .sidebar.open { transform: translateX(0); }
   .sidebar-backdrop.open { display: block; }
-  .main-content { margin-left: 0; padding: 18px 14px 34px; }
-  .hero-title { font-size: 34px; }
+  .main-content { margin-left: 0; padding: 14px 12px 32px; }
+  .hero-title { font-size: 32px; }
   .grid-3 { grid-template-columns: 1fr; }
+  .game-layout { gap: 16px; }
+  .board-column { gap: 8px; }
+  .player-bar { padding: 8px 10px; }
+  .clock-box { font-size: 17px; padding: 5px 10px; min-width: 78px; }
+  .side-panel { min-height: 280px; max-height: none; }
+}
+
+@media (max-width: 520px) {
+  .main-content { padding: 10px 8px 26px; }
+  .card { padding: 14px; border-radius: 11px; }
+  .player-bar-name { font-size: 13.5px; }
+  .player-bar-rating { font-size: 11px; }
+  .clock-box { font-size: 15px; min-width: 66px; padding: 5px 8px; }
+  .move-guide-bar { padding: 8px 10px; }
+  .mg-legend { gap: 6px; }
+  .mg-leg-item { font-size: 10px; }
+  .mg-piece-icon { width: 32px; height: 32px; }
+  .mg-count { margin-left: 0; }
+  .promo-btn { width: 56px; height: 64px; }
+  .promo-btn svg { width: 38px; height: 38px; }
+  .game-controls { gap: 5px; padding: 9px; }
+  .game-controls .btn { padding: 8px 6px; font-size: 12px; }
+  .tc-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .tc-btn { padding: 9px 4px; }
+  .tc-btn strong { font-size: 14px; }
 }
