@@ -1,10 +1,12 @@
 services:
   - type: web
-    name: chessarena
+    name: ludo-nepal
     runtime: python
     buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput && python manage.py seed_ludo
     startCommand: daphne -b 0.0.0.0 -p $PORT chess_project.asgi:application
     envVars:
+      - key: SITE_MODE
+        value: "ludo"
       - key: DJANGO_DEBUG
         value: "0"
       - key: DJANGO_SECRET_KEY

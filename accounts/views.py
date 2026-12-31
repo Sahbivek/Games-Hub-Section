@@ -14,6 +14,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from chess_app.models import ChessGame
+from chess_project.site_mode import is_ludo_site
 
 from .countries import normalize_phone
 from .forms import LoginForm, ProfileEditForm, SignUpForm, VerifyOTPForm
@@ -44,9 +45,13 @@ def _log_security_event(request, event: str, player=None, identifier: str = "", 
         pass
 
 
+def _default_home_url(request) -> str:
+    return "ludo:lobby" if is_ludo_site(request) else "chess:play"
+
+
 def signup_view(request):
     if request.user.is_authenticated:
-        return redirect("chess:play")
+        return redirect(_default_home_url(request))
 
     if request.method == "POST":
         form = SignUpForm(request.POST)
@@ -71,7 +76,8 @@ def signup_view(request):
                 return redirect(next_url)
             return redirect("accounts:verify_contact")
     else:
-        form = SignUpForm()
+        initial = {"country": "NP"} if is_ludo_site(request) else {}
+        form = SignUpForm(initial=initial)
 
     return render(
         request,
@@ -82,7 +88,7 @@ def signup_view(request):
 
 def login_view(request):
     if request.user.is_authenticated:
-        return redirect("chess:play")
+        return redirect(_default_home_url(request))
 
     if request.method == "POST":
         form = LoginForm(request, data=request.POST)
@@ -103,7 +109,7 @@ def login_view(request):
                 next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
             ):
                 return redirect(next_url)
-            return redirect("chess:play")
+            return redirect(_default_home_url(request))
         else:
             raw_id = (request.POST.get("identifier") or "").strip()
             err_text = " ".join(str(e) for e in form.non_field_errors())
@@ -123,12 +129,12 @@ def logout_view(request):
     if request.method != "POST":
         if request.user.is_authenticated:
             return render(request, "accounts/logout_confirm.html")
-        return redirect("chess:home")
+        return redirect("ludo:lobby" if is_ludo_site(request) else "chess:home")
     if request.user.is_authenticated:
         _log_security_event(request, "logout", player=request.user)
     logout(request)
     messages.info(request, "You have been securely logged out.")
-    return redirect("chess:home")
+    return redirect("ludo:lobby" if is_ludo_site(request) else "chess:home")
 
 
 def _player_match_history(player, limit=30):

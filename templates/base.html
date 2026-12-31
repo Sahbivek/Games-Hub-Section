@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}ChessArena — Play Chess Online{% endblock %}</title>
+  <title>{% block title %}{% if IS_LUDO_SITE %}Ludo Nepal — Play Online Ludo{% else %}ChessArena — Play Chess Online{% endif %}{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'css/style.css' %}?v=walnut-chocolate-green-5" />
   <script>
     (function(){
@@ -17,10 +17,17 @@
 <body>
   <!-- Mobile Top Header -->
   <header class="mobile-header">
-    <a href="{% url 'chess:home' %}" class="brand" style="padding:0;font-size:19px;">
-      <svg viewBox="0 0 32 32" fill="none"><path d="M16 3a4.5 4.5 0 0 0-2.6 8.17c-1.8 1.28-2.9 3.2-2.9 5.33 0 1.4.45 2.7 1.23 3.74L9 26h14l-2.73-5.76A6.1 6.1 0 0 0 21.5 16.5c0-2.13-1.1-4.05-2.9-5.33A4.5 4.5 0 0 0 16 3Z" fill="#5e9e73"/><rect x="7" y="25.5" width="18" height="3.5" rx="1.5" fill="#f5ebd6"/></svg>
-      <span>Chess<span class="brand-accent">Arena</span></span>
-    </a>
+    {% if IS_LUDO_SITE %}
+      <a href="{% url 'ludo:lobby' %}" class="brand" style="padding:0;font-size:19px;">
+        <svg viewBox="0 0 32 32" fill="none"><rect x="4" y="4" width="24" height="24" rx="6" fill="#eab308"/><circle cx="11" cy="11" r="2.3" fill="#241811"/><circle cx="21" cy="11" r="2.3" fill="#241811"/><circle cx="16" cy="16" r="2.3" fill="#dc2626"/><circle cx="11" cy="21" r="2.3" fill="#241811"/><circle cx="21" cy="21" r="2.3" fill="#241811"/></svg>
+        <span>Ludo<span class="brand-accent" style="color:#fbbf24;">Nepal</span></span>
+      </a>
+    {% else %}
+      <a href="{% url 'chess:home' %}" class="brand" style="padding:0;font-size:19px;">
+        <svg viewBox="0 0 32 32" fill="none"><path d="M16 3a4.5 4.5 0 0 0-2.6 8.17c-1.8 1.28-2.9 3.2-2.9 5.33 0 1.4.45 2.7 1.23 3.74L9 26h14l-2.73-5.76A6.1 6.1 0 0 0 21.5 16.5c0-2.13-1.1-4.05-2.9-5.33A4.5 4.5 0 0 0 16 3Z" fill="#5e9e73"/><rect x="7" y="25.5" width="18" height="3.5" rx="1.5" fill="#f5ebd6"/></svg>
+        <span>Chess<span class="brand-accent">Arena</span></span>
+      </a>
+    {% endif %}
     <button type="button" class="hamburger-btn" id="menuToggle" aria-label="Open menu">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
     </button>
@@ -28,26 +35,48 @@
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
   <div class="app-shell">
-    <!-- Left Sidebar inspired by Chess.com reference screenshot -->
+    <!-- Left Sidebar -->
     <aside class="sidebar" id="appSidebar">
+      {% if IS_LUDO_SITE %}
+        <a href="{% url 'ludo:lobby' %}" class="brand">
+          <svg viewBox="0 0 32 32" fill="none"><rect x="4" y="4" width="24" height="24" rx="6" fill="#eab308"/><circle cx="11" cy="11" r="2.3" fill="#241811"/><circle cx="21" cy="11" r="2.3" fill="#241811"/><circle cx="16" cy="16" r="2.3" fill="#dc2626"/><circle cx="11" cy="21" r="2.3" fill="#241811"/><circle cx="21" cy="21" r="2.3" fill="#241811"/></svg>
+          <span>Ludo<span class="brand-accent" style="color:#fbbf24;">Nepal</span></span>
+        </a>
+        <nav class="nav-list">
+          <a href="{% url 'ludo:lobby' %}" class="nav-item {% if request.resolver_match.url_name == 'lobby' or request.resolver_match.url_name == 'room' or request.resolver_match.url_name == 'site_root' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="4" fill="#eab308"/><circle cx="8" cy="8" r="1.8" fill="#241811"/><circle cx="16" cy="8" r="1.8" fill="#241811"/><circle cx="12" cy="12" r="1.8" fill="#dc2626"/><circle cx="8" cy="16" r="1.8" fill="#241811"/><circle cx="16" cy="16" r="1.8" fill="#241811"/></svg>
+            Ludo Arena
+          </a>
+          <a href="{% url 'ludo:bot' %}" class="nav-item {% if request.resolver_match.url_name == 'bot' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="6" width="16" height="12" rx="3" fill="#60a5fa"/><circle cx="9.5" cy="12" r="1.5" fill="#1e293b"/><circle cx="14.5" cy="12" r="1.5" fill="#1e293b"/></svg>
+            Play vs AI
+          </a>
+          <a href="{% url 'ludo:leaderboard' %}" class="nav-item {% if request.resolver_match.url_name == 'leaderboard' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" fill="#fbbf24"/><path d="M10 14h4v3h-4v-3ZM7 19h10v2H7v-2Z" fill="#d97706"/></svg>
+            Country Cup
+          </a>
+          <a href="{% url 'ludo:rewards' %}" class="nav-item {% if request.resolver_match.url_name == 'rewards' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="9" width="18" height="11" rx="2" fill="#d97706"/><rect x="3" y="9" width="18" height="3.5" fill="#fbbf24"/><rect x="11" y="9" width="2" height="11" fill="#fef08a"/><path d="M12 9c-2.5 0-4.5-1.2-4.5-2.8S9.5 4 12 6.8C14.5 4 16.5 4.6 16.5 6.2S14.5 9 12 9Z" fill="#fde047"/></svg>
+            1000-Pt Gift
+          </a>
+          <a href="{% url 'ludo:rules' %}" class="nav-item {% if request.resolver_match.url_name == 'rules' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 2l8 4v6c0 5-3.4 9.7-8 10-4.6-.3-8-5-8-10V6l8-4Z" fill="#5e9e73"/><path d="m9 12 2 2 4-4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
+            Rules &amp; Security
+          </a>
+          {% if request.user.is_authenticated %}
+            <a href="{% url 'accounts:verify_contact' %}" class="nav-item {% if request.resolver_match.url_name == 'verify_contact' %}active{% endif %}">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="10" rx="2" fill="#9ca3af"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#d1d5db" stroke-width="2"/></svg>
+              Verify OTP
+            </a>
+          {% endif %}
+        </nav>
+      {% else %}
       <a href="{% url 'chess:home' %}" class="brand">
         <svg viewBox="0 0 32 32" fill="none"><path d="M16 3a4.5 4.5 0 0 0-2.6 8.17c-1.8 1.28-2.9 3.2-2.9 5.33 0 1.4.45 2.7 1.23 3.74L9 26h14l-2.73-5.76A6.1 6.1 0 0 0 21.5 16.5c0-2.13-1.1-4.05-2.9-5.33A4.5 4.5 0 0 0 16 3Z" fill="#5e9e73"/><rect x="7" y="25.5" width="18" height="3.5" rx="1.5" fill="#f5ebd6"/></svg>
         <span>Chess<span class="brand-accent">Arena</span></span>
       </a>
 
       <nav class="nav-list">
-        <a href="{% url 'ludo:lobby' %}" class="nav-item {% if request.resolver_match.app_name == 'ludo' and request.resolver_match.url_name != 'leaderboard' and request.resolver_match.url_name != 'rewards' %}active{% endif %}">
-          <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="4" fill="#eab308"/><circle cx="8" cy="8" r="1.8" fill="#241811"/><circle cx="16" cy="8" r="1.8" fill="#241811"/><circle cx="12" cy="12" r="1.8" fill="#dc2626"/><circle cx="8" cy="16" r="1.8" fill="#241811"/><circle cx="16" cy="16" r="1.8" fill="#241811"/></svg>
-          Ludo Online
-        </a>
-        <a href="{% url 'ludo:leaderboard' %}" class="nav-item {% if request.resolver_match.app_name == 'ludo' and request.resolver_match.url_name == 'leaderboard' %}active{% endif %}">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" fill="#fbbf24"/><path d="M10 14h4v3h-4v-3ZM7 19h10v2H7v-2Z" fill="#d97706"/></svg>
-          Ludo Ranks
-        </a>
-        <a href="{% url 'ludo:rewards' %}" class="nav-item {% if request.resolver_match.app_name == 'ludo' and request.resolver_match.url_name == 'rewards' %}active{% endif %}">
-          <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="9" width="18" height="11" rx="2" fill="#d97706"/><rect x="3" y="9" width="18" height="3.5" fill="#fbbf24"/><rect x="11" y="9" width="2" height="11" fill="#fef08a"/><path d="M12 9c-2.5 0-4.5-1.2-4.5-2.8S9.5 4 12 6.8C14.5 4 16.5 4.6 16.5 6.2S14.5 9 12 9Z" fill="#fde047"/></svg>
-          1000-Pt Gift
-        </a>
         <a href="{% url 'chess:play' %}" class="nav-item {% if request.resolver_match.url_name == 'play' or request.resolver_match.url_name == 'game_room' %}active{% endif %}">
           <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="7" r="3.5" fill="#eeeed2"/><path d="M7.5 19l2-7.5h5l2 7.5h-9Z" fill="#d9d7c5"/><rect x="6" y="18.5" width="12" height="2.5" rx="1" fill="#81b64c"/></svg>
           Play
@@ -77,8 +106,9 @@
           Other
         </a>
       </nav>
+      {% endif %}
 
-      <form action="{% url 'chess:community' %}" method="get" class="sidebar-search">
+      <form action="{% if IS_LUDO_SITE %}{% url 'ludo:leaderboard' %}{% else %}{% url 'chess:community' %}{% endif %}" method="get" class="sidebar-search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input type="text" name="q" placeholder="Search players..." value="{{ request.GET.q|default:'' }}" />
       </form>
@@ -120,6 +150,11 @@
       {% endif %}
 
       <div class="sidebar-footer">
+        {% if IS_LUDO_SITE %}
+          <div style="padding:6px 10px 8px;display:flex;align-items:center;gap:8px;">
+            {% country_logo 'NP' 'sm' True %}
+          </div>
+        {% else %}
         <div class="theme-switcher">
           <div class="theme-switcher-label">Board Color Theme</div>
           <div class="theme-swatches">
@@ -140,7 +175,8 @@
             </button>
           </div>
         </div>
-        <a href="{% url 'chess:help' %}" class="sidebar-foot-link">
+        {% endif %}
+        <a href="{% if IS_LUDO_SITE %}{% url 'ludo:rules' %}{% else %}{% url 'chess:help' %}{% endif %}" class="sidebar-foot-link">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.7 2.2c-.8.4-1.2 1-1.2 1.8v.5"/><circle cx="12" cy="17" r="0.8" fill="currentColor"/></svg>
           Help &amp; Support
         </a>

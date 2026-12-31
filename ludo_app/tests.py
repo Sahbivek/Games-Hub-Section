@@ -256,3 +256,17 @@ class LudoScoringAndGiftTests(TestCase):
         for name in ["ludo:lobby", "ludo:rewards", "accounts:verify_contact"]:
             resp = client.get(reverse(name))
             self.assertEqual(resp.status_code, 200, f"Failed rendering authenticated {name}")
+
+    def test_separate_domain_routing_ludo_nepal_vs_chess(self):
+        client = Client()
+        # Ludo Nepal domain serves Ludo Nepal directly at "/"
+        ludo_root = client.get("/", HTTP_HOST="ludo-nepal.onrender.com")
+        self.assertEqual(ludo_root.status_code, 200)
+        self.assertContains(ludo_root, "Ludo<span class=\"brand-accent\" style=\"color:#fbbf24;\">Nepal</span>")
+        self.assertNotContains(ludo_root, "Play Chess Online")
+
+        # ChessArena domain serves ChessArena directly at "/"
+        chess_root = client.get("/", HTTP_HOST="games-hub-section-1.onrender.com")
+        self.assertEqual(chess_root.status_code, 200)
+        self.assertContains(chess_root, "ChessArena")
+        self.assertContains(chess_root, "Play Chess Online")

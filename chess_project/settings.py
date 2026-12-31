@@ -4,6 +4,10 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Dedicated domain mode: "ludo" for Ludo Nepal, "chess" for ChessArena.
+# Hostnames containing "ludo" also activate Ludo Nepal automatically.
+SITE_MODE = os.environ.get("SITE_MODE", "chess").strip().lower()
+
 _DEV_SECRET_KEY = "django-insecure-chessarena-dev-change-me-in-production-9f8e7d6c5b4a"
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", _DEV_SECRET_KEY)
 
@@ -20,7 +24,7 @@ ALLOWED_HOSTS = [
     h.strip()
     for h in os.environ.get(
         "DJANGO_ALLOWED_HOSTS",
-        "localhost,127.0.0.1,0.0.0.0,games-hub-section-1.onrender.com",
+        "localhost,127.0.0.1,0.0.0.0,games-hub-section-1.onrender.com,ludo-nepal.onrender.com,ludo-game.onrender.com",
     ).split(",")
     if h.strip()
 ]
@@ -33,7 +37,7 @@ CSRF_TRUSTED_ORIGINS = [
     o.strip()
     for o in os.environ.get(
         "DJANGO_CSRF_TRUSTED_ORIGINS",
-        "https://games-hub-section-1.onrender.com",
+        "https://games-hub-section-1.onrender.com,https://ludo-nepal.onrender.com,https://ludo-game.onrender.com",
     ).split(",")
     if o.strip()
 ]
