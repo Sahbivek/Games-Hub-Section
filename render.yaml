@@ -2,7 +2,7 @@ services:
   - type: web
     name: chessarena
     runtime: python
-    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput && python manage.py seed_ludo
     startCommand: daphne -b 0.0.0.0 -p $PORT chess_project.asgi:application
     envVars:
       - key: DJANGO_DEBUG
