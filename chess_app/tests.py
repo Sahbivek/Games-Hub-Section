@@ -121,6 +121,10 @@ class AuthAndPagesTest(TestCase):
         self.assertEqual(api_auth.status_code, 200)
         self.assertEqual(len(api_auth.json()["players"]), 1)
 
+        # Render host must be allowed without DisallowedHost
+        render_resp = c.get("/", HTTP_HOST="games-hub-section-1.onrender.com")
+        self.assertEqual(render_resp.status_code, 200)
+
     def test_challenge_by_mobile_number(self):
         c = Client()
         c.force_login(self.email_user)
