@@ -17,6 +17,9 @@ window.ChessBoardUI = class ChessBoardUI {
     this.dragState = null;
     this.prevFen = this.fen;
     this.lastAnimatedKey = null;
+    this._suppressNextClick = false;
+    this._renderedFen = null;
+    this._renderedOrientation = null;
 
     this._buildShell();
     this.render();
@@ -72,6 +75,57 @@ window.ChessBoardUI = class ChessBoardUI {
     this.render();
   }
 
+  _refreshSelectionOverlay(boardMap) {
+    // Update selected square & step markers IN PLACE without destroying/recreating piece SVGs (zero blink!).
+    const selTargets = this.selectedSq ? (this.legalMoves[this.selectedSq] || []) : [];
+    const targetMap = {};
+    selTargets.forEach((t) => { targetMap[t.to] = t; });
+
+    this.boardEl.querySelectorAll(".sq").forEach((sqEl) => {
+      const sq = sqEl.dataset.sq;
+      sqEl.classList.toggle("selected", this.selectedSq === sq);
+      sqEl.classList.remove(
+        "step-target-move",
+        "step-target-capture",
+        "step-target-castle",
+        "step-target-en-passant",
+        "step-target-promo",
+        "step-target-promo-capture"
+      );
+      sqEl.querySelectorAll(".legal-dot, .legal-ring, .legal-castle, .legal-ep, .legal-promo-star").forEach((n) => n.remove());
+
+      const tInfo = targetMap[sq];
+      if (tInfo) {
+        const kind = this._classifyMove(tInfo, boardMap);
+        sqEl.classList.add(`step-target-${kind}`);
+        const marker = document.createElement("div");
+        if (kind === "castle") {
+          marker.className = "legal-castle";
+          marker.title = "Castling move";
+          marker.textContent = "⇄";
+        } else if (kind === "en-passant") {
+          marker.className = "legal-ep";
+          marker.title = "En Passant capture";
+          marker.textContent = "EP";
+        } else if (kind === "promo" || kind === "promo-capture") {
+          marker.className = kind === "promo-capture" ? "legal-ring promo" : "legal-dot promo";
+          const badge = document.createElement("span");
+          badge.className = "legal-promo-star";
+          badge.textContent = "★";
+          sqEl.appendChild(badge);
+        } else if (kind === "capture") {
+          marker.className = "legal-ring";
+          marker.title = "Capture enemy piece";
+        } else {
+          marker.className = "legal-dot";
+          marker.title = `Move to ${sq}`;
+        }
+        sqEl.appendChild(marker);
+      }
+    });
+    this._renderGuide(boardMap);
+  }
+
   setState({ fen, legalMoves, lastMove, checkSquare, canMoveColor, animate = true }) {
     const prevBoardMap = this.parseFenBoard(this.fen);
     const prevLastKey = this.lastMove ? `${this.lastMove.from}-${this.lastMove.to}` : null;
@@ -84,6 +138,23 @@ window.ChessBoardUI = class ChessBoardUI {
     if (canMoveColor !== undefined) this.canMoveColor = canMoveColor;
     this.selectedSq = null;
     this.hoverSq = null;
+
+    // Avoid wiping and rebuilding all 32 piece SVGs when only turn/legalMoves/status changed (prevents blinking!)
+    if (this._renderedFen === this.fen && this._renderedOrientation === this.orientation && this.boardEl.children.length === 64) {
+      const boardMap = this.parseFenBoard(this.fen);
+      this.boardEl.querySelectorAll(".sq").forEach((sqEl) => {
+        const sq = sqEl.dataset.sq;
+        sqEl.classList.toggle("last-move", !!(this.lastMove && (this.lastMove.from === sq || this.lastMove.to === sq)));
+        sqEl.classList.toggle("in-check", this.checkSquare === sq);
+        const pEl = sqEl.querySelector(".piece-el");
+        if (pEl) {
+          pEl.classList.toggle("movable", this._canPickPiece(boardMap[sq]));
+        }
+      });
+      this._refreshSelectionOverlay(boardMap);
+      return;
+    }
+
     this.render();
 
     // Smooth slide animation for the newly moved piece
@@ -279,6 +350,8 @@ window.ChessBoardUI = class ChessBoardUI {
     selTargets.forEach((t) => { targetMap[t.to] = t; });
 
     const frag = document.createDocumentFragment();
+    this._renderedFen = this.fen;
+    this._renderedOrientation = this.orientation;
     ranks.forEach((rank, rIdx) => {
       files.forEach((file, fIdx) => {
         const sq = file + rank;
@@ -354,20 +427,6 @@ window.ChessBoardUI = class ChessBoardUI {
 
           if (this._canPickPiece(pieceChar)) {
             pEl.addEventListener("pointerdown", (e) => this._startDrag(e, sq, pieceChar, pEl));
-            if (this.showGuide) {
-              pEl.addEventListener("pointerenter", () => {
-                if (!this.selectedSq && this.hoverSq !== sq) {
-                  this.hoverSq = sq;
-                  this._renderGuide(boardMap);
-                }
-              });
-              pEl.addEventListener("pointerleave", () => {
-                if (!this.selectedSq && this.hoverSq === sq) {
-                  this.hoverSq = null;
-                  this._renderGuide(boardMap);
-                }
-              });
-            }
           }
         }
 
@@ -383,38 +442,53 @@ window.ChessBoardUI = class ChessBoardUI {
 
   _handleSquareClick(sq, boardMap) {
     if (!this.interactive) return;
+    if (this._suppressNextClick) {
+      this._suppressNextClick = false;
+      return;
+    }
     if (this.selectedSq && this.selectedSq !== sq) {
       if (this._tryMove(this.selectedSq, sq)) return;
     }
     const ch = boardMap[sq];
     if (this._canPickPiece(ch) && this.legalMoves[sq]) {
       this.selectedSq = this.selectedSq === sq ? null : sq;
-      this.render();
+      this._refreshSelectionOverlay(boardMap);
     } else if (this.selectedSq) {
       this.selectedSq = null;
-      this.render();
+      this._refreshSelectionOverlay(boardMap);
     }
   }
 
   _startDrag(e, fromSq, fenChar) {
     if (e.button !== undefined && e.button !== 0) return;
-    if (!this.legalMoves[fromSq]) return;
+    if (!this._canPickPiece(fenChar) || !this.legalMoves[fromSq]) return;
     e.preventDefault();
-    this.selectedSq = fromSq;
-    this.render();
 
-    const ghost = document.createElement("div");
-    ghost.className = "drag-ghost";
-    ghost.innerHTML = window.CHESS_PIECES.fromFenChar(fenChar);
-    const rect = this.boardEl.getBoundingClientRect();
-    const sqSize = rect.width / 8;
-    ghost.style.width = `${sqSize * 0.98}px`;
-    ghost.style.height = `${sqSize * 0.98}px`;
-    ghost.style.left = `${e.clientX}px`;
-    ghost.style.top = `${e.clientY}px`;
-    document.body.appendChild(ghost);
+    const boardMap = this.parseFenBoard(this.fen);
+    const wasSelected = this.selectedSq === fromSq;
+    if (!wasSelected) {
+      this.selectedSq = fromSq;
+      this._refreshSelectionOverlay(boardMap);
+    }
+
+    const startX = e.clientX;
+    const startY = e.clientY;
+    let moved = false;
+    let ghost = null;
 
     const onMove = (ev) => {
+      if (!moved) {
+        if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < 5) return;
+        moved = true;
+        ghost = document.createElement("div");
+        ghost.className = "drag-ghost";
+        ghost.innerHTML = window.CHESS_PIECES.fromFenChar(fenChar);
+        const rect = this.boardEl.getBoundingClientRect();
+        const sqSize = rect.width / 8;
+        ghost.style.width = `${sqSize * 0.98}px`;
+        ghost.style.height = `${sqSize * 0.98}px`;
+        document.body.appendChild(ghost);
+      }
       ghost.style.left = `${ev.clientX}px`;
       ghost.style.top = `${ev.clientY}px`;
     };
@@ -422,17 +496,26 @@ window.ChessBoardUI = class ChessBoardUI {
     const onUp = (ev) => {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
-      ghost.remove();
+      if (ghost) ghost.remove();
 
-      const elUnder = document.elementFromPoint(ev.clientX, ev.clientY);
-      const targetSqEl = elUnder ? elUnder.closest("[data-sq]") : null;
-      if (targetSqEl) {
-        const toSq = targetSqEl.dataset.sq;
-        if (toSq && toSq !== fromSq) {
-          if (this._tryMove(fromSq, toSq)) return;
+      // Suppress the synthetic trailing click event so selection never double-toggles or blinks
+      this._suppressNextClick = true;
+      setTimeout(() => { this._suppressNextClick = false; }, 120);
+
+      if (moved) {
+        const elUnder = document.elementFromPoint(ev.clientX, ev.clientY);
+        const targetSqEl = elUnder ? elUnder.closest("[data-sq]") : null;
+        if (targetSqEl) {
+          const toSq = targetSqEl.dataset.sq;
+          if (toSq && toSq !== fromSq) {
+            if (this._tryMove(fromSq, toSq)) return;
+          }
         }
+      } else if (wasSelected) {
+        // Second click on same piece cleanly deselects without rebuilding piece SVGs
+        this.selectedSq = null;
+        this._refreshSelectionOverlay(boardMap);
       }
-      this.render();
     };
 
     window.addEventListener("pointermove", onMove);

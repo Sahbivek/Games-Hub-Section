@@ -859,10 +859,8 @@ select option { background: #ffffff; color: var(--charcoal); }
   background: var(--red);
   color: #ffffff;
   border-color: #f3b3b3;
-  animation: pulseLow 0.85s infinite alternate;
+  box-shadow: 0 0 0 2px rgba(184, 58, 58, 0.25);
 }
-
-@keyframes pulseLow { from { filter: brightness(1); } to { filter: brightness(1.18); } }
 
 /* Board Status Strip: Prominent Turn Indicator & Check/Checkmate Alert */
 .board-status-strip {
@@ -931,7 +929,7 @@ select option { background: #ffffff; color: var(--charcoal); }
 }
 .check-alert-banner.show {
   display: inline-flex;
-  animation: checkPulse 0.9s ease-in-out infinite alternate;
+  animation: slideUp 0.18s ease-out;
 }
 .check-alert-banner.in-check {
   background: #b83a3a;
@@ -944,10 +942,6 @@ select option { background: #ffffff; color: var(--charcoal); }
   color: #fde047;
   border: 1.5px solid #cfa245;
   animation: none;
-}
-@keyframes checkPulse {
-  from { transform: scale(1); filter: brightness(1); }
-  to { transform: scale(1.04); filter: brightness(1.1); }
 }
 
 .sq.capture-flash::before {
@@ -1151,7 +1145,7 @@ select option { background: #ffffff; color: var(--charcoal); }
   border-radius: 11px;
   padding: 9px 13px;
   box-shadow: var(--shadow-card);
-  min-height: 44px;
+  min-height: 82px;
   display: flex;
   align-items: center;
 }

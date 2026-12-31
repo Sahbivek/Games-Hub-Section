@@ -156,9 +156,12 @@
     for (let i = 0; i < moves.length; i += 2) {
       html += `<tr><td class="move-num">${Math.floor(i / 2) + 1}.</td><td class="move-cell">${moves[i] || ""}</td><td class="move-cell">${moves[i + 1] || ""}</td></tr>`;
     }
-    movesEl.innerHTML = html || `<tr><td colspan="3" style="text-align:center;color:#8b8984;padding:16px;">Make your first move!</td></tr>`;
-    if (movesEl.parentElement && movesEl.parentElement.parentElement) {
-      movesEl.parentElement.parentElement.scrollTop = movesEl.parentElement.parentElement.scrollHeight;
+    const nextHtml = html || `<tr><td colspan="3" style="text-align:center;color:#8b8984;padding:16px;">Make your first move!</td></tr>`;
+    if (movesEl.innerHTML !== nextHtml) {
+      movesEl.innerHTML = nextHtml;
+      if (movesEl.parentElement && movesEl.parentElement.parentElement) {
+        movesEl.parentElement.parentElement.scrollTop = movesEl.parentElement.parentElement.scrollHeight;
+      }
     }
   }
 
@@ -211,16 +214,20 @@
     modalEl.classList.add("show");
   }
 
-  function sync() {
+  function sync(opts = {}) {
     const out = getOutcome();
     const checkSq = game.checkSquare();
-    board.setState({
-      fen: game.fen(),
-      legalMoves: out.over ? {} : game.legalMovesMap(),
-      lastMove,
-      checkSquare: checkSq,
-      canMoveColor: (!out.over && !thinking && game.turn === playerColor) ? playerColor : null,
-    });
+    if (!opts.statusOnly) {
+      board.setState({
+        fen: game.fen(),
+        legalMoves: out.over ? {} : game.legalMovesMap(),
+        lastMove,
+        checkSquare: checkSq,
+        canMoveColor: (!out.over && !thinking && game.turn === playerColor) ? playerColor : null,
+      });
+    } else {
+      board.canMoveColor = (!out.over && !thinking && game.turn === playerColor) ? playerColor : null;
+    }
     renderMoves();
 
     // Captures & material advantage
@@ -291,7 +298,7 @@
   function botTurn() {
     if (getOutcome().over) return;
     thinking = true;
-    sync();
+    sync({ statusOnly: true });
     setTimeout(() => {
       if (getOutcome().over) {
         thinking = false;
@@ -319,8 +326,30 @@
     moves.push(res.san);
     lastMove = { from, to };
     playSound(res);
-    sync();
-    if (!getOutcome().over) botTurn();
+    if (!getOutcome().over) {
+      thinking = true;
+      sync(); // renders player move ONCE (smooth slide animation, zero blink!)
+      setTimeout(() => {
+        if (getOutcome().over) {
+          thinking = false;
+          sync({ statusOnly: true });
+          return;
+        }
+        const mv = game.bestMove(difficulty);
+        if (mv) {
+          const bRes = game.move(mv.from, mv.to, "q");
+          if (bRes) {
+            moves.push(bRes.san);
+            lastMove = { from: mv.from, to: mv.to };
+            playSound(bRes);
+          }
+        }
+        thinking = false;
+        sync(); // renders bot move ONCE (smooth slide animation, zero blink!)
+      }, 340);
+    } else {
+      sync();
+    }
   }
 
   function restart() {
