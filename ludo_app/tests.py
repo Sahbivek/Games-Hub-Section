@@ -270,3 +270,9 @@ class LudoScoringAndGiftTests(TestCase):
         self.assertEqual(chess_root.status_code, 200)
         self.assertContains(chess_root, "ChessArena")
         self.assertContains(chess_root, "Play Chess Online")
+
+        # Any /ludo/ route also displays Ludo Nepal branding instead of ChessArena
+        ludo_path = client.get("/ludo/", HTTP_HOST="games-hub-section-1.onrender.com")
+        self.assertEqual(ludo_path.status_code, 200)
+        self.assertContains(ludo_path, "Ludo<span class=\"brand-accent\" style=\"color:#fbbf24;\">Nepal</span>")
+        self.assertNotContains(ludo_path, "<span>Chess<span class=\"brand-accent\">Arena</span></span>")

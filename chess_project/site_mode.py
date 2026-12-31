@@ -1,13 +1,14 @@
-"""Host- and env-aware site mode helpers to run Ludo Nepal & ChessArena on separate domains."""
+"""Host-, path-, and env-aware site mode helpers for Ludo Nepal & ChessArena."""
 
 from django.conf import settings
 
 
 def is_ludo_site(request=None) -> bool:
-    """Return True when serving the dedicated Ludo Nepal domain/service."""
+    """Return True when serving the Ludo Nepal domain, SITE_MODE=ludo, or any /ludo/ page."""
     if request is not None:
         host = (request.get_host() or "").lower()
-        if "ludo" in host:
+        path = (request.path or "").lower()
+        if "ludo" in host or path.startswith("/ludo"):
             return True
     return getattr(settings, "SITE_MODE", "chess") == "ludo"
 
