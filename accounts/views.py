@@ -234,8 +234,9 @@ def _issue_otp(request, player, channel: str):
     cache.set(cooldown_key, True, timeout=OTP_RESEND_COOLDOWN_SECONDS)
 
     if channel == "email":
+        brand = "Ludo Nepal" if is_ludo_site(request) else "ChessArena"
         send_mail(
-            subject="Your Verification Code — Ludo & Chess Arena",
+            subject=f"Your Verification Code — {brand}",
             message=(
                 f"Hello {player.username},\n\n"
                 f"Your 6-digit security verification code is: {code}\n\n"

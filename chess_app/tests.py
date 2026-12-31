@@ -124,6 +124,29 @@ class AuthAndPagesTest(TestCase):
         # Render host must be allowed without DisallowedHost
         render_resp = c.get("/", HTTP_HOST="games-hub-section-1.onrender.com")
         self.assertEqual(render_resp.status_code, 200)
+        body = render_resp.content.decode("utf-8")
+        self.assertNotIn("Play Online Ludo", body)
+        self.assertNotIn("1,000-Pt Gift", body)
+        self.assertNotIn("Ludo Online", body)
+
+        # ChessArena auth pages should not display Ludo copy
+        login_body = c.get("/accounts/login/", HTTP_HOST="games-hub-section-1.onrender.com").content.decode("utf-8")
+        self.assertNotIn("Ludo", login_body)
+        signup_body = c.get("/accounts/signup/", HTTP_HOST="games-hub-section-1.onrender.com").content.decode("utf-8")
+        self.assertNotIn("Ludo", signup_body)
+
+        # Learn page renders interactive piece step guides
+        learn_resp = c.get("/learn/", HTTP_HOST="games-hub-section-1.onrender.com")
+        self.assertEqual(learn_resp.status_code, 200)
+        self.assertIn(b"pieceGuidesGrid", learn_resp.content)
+
+        # Legal moves map includes explicit step type flags
+        from chess_app.engine import get_legal_moves_map
+        lmap = get_legal_moves_map("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1")
+        e1_moves = {m["to"]: m for m in lmap["e1"]}
+        self.assertTrue(e1_moves["g1"]["is_castle"])
+        self.assertTrue(e1_moves["c1"]["is_castle"])
+        self.assertIn("is_en_passant", e1_moves["g1"])
 
     def test_challenge_by_mobile_number(self):
         c = Client()

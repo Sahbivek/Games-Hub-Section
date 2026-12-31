@@ -285,7 +285,11 @@ window.ChessLite = class ChessLite {
   legalMovesMap() {
     const map = {};
     this.legalMoves().forEach((m) => {
-      (map[m.from] = map[m.from] || []).push(m);
+      const entry = Object.assign({}, m, {
+        is_castle: !!m.castle,
+        is_en_passant: !!m.ep,
+      });
+      (map[m.from] = map[m.from] || []).push(entry);
     });
     return map;
   }

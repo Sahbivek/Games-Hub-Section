@@ -29,13 +29,6 @@
     </div>
 
     <div class="hero-actions">
-      <a href="{% url 'ludo:lobby' %}" class="btn btn-primary hero-cta-btn" style="background:linear-gradient(135deg,#b45309,#d97706);border-color:#92400e;">
-        <svg width="36" height="36" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="4" fill="#fff"/><circle cx="8" cy="8" r="2" fill="#dc2626"/><circle cx="16" cy="8" r="2" fill="#16a34a"/><circle cx="12" cy="12" r="2" fill="#eab308"/><circle cx="8" cy="16" r="2" fill="#2563eb"/><circle cx="16" cy="16" r="2" fill="#dc2626"/></svg>
-        <div>
-          <strong>Play Online Ludo (1,000-Pt Gift!)</strong>
-          <span>High-security OTP login • Win +100 / Lose -40 pts</span>
-        </div>
-      </a>
       <a href="{% url 'chess:play' %}" class="btn btn-primary hero-cta-btn">
         <svg width="36" height="36" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="7" r="3.5" fill="#fff"/><path d="M7 19l2.2-8h5.6l2.2 8H7Z" fill="#e9f6d8"/><rect x="5" y="18.5" width="14" height="2.8" rx="1" fill="#fff"/></svg>
         <div>
@@ -48,6 +41,13 @@
         <div>
           <strong>Play Computer</strong>
           <span>Practice vs Easy, Medium, or Hard AI</span>
+        </div>
+      </a>
+      <a href="{% url 'chess:learn' %}" class="btn btn-outline hero-cta-btn">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none"><path d="M12 4L2 9l10 5 10-5-10-5Z" fill="#3b6e4c"/><path d="M6 11.5v5c0 1.4 2.7 3 6 3s6-1.6 6-3v-5l-6 3-6-3Z" fill="#294e35"/><path d="M21 10v6" stroke="#c99b3b" stroke-width="2" stroke-linecap="round"/></svg>
+        <div>
+          <strong>Learn Piece Moves</strong>
+          <span>Clear step-by-step guide for every chess piece</span>
         </div>
       </a>
     </div>
@@ -107,11 +107,12 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/pieces.js' %}?v=walnut-5"></script>
-<script src="{% static 'js/chess-board.js' %}"></script>
+<script src="{% static 'js/pieces.js' %}?v=premium-6"></script>
+<script src="{% static 'js/chess-board.js' %}?v=premium-6"></script>
 <script>
   new ChessBoardUI(document.getElementById('heroBoardPreview'), {
     interactive: false,
+    showGuide: false,
     fen: 'r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4',
   });
 </script>

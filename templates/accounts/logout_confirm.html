@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Confirm Log Out — Games Hub{% endblock %}
+{% block title %}Confirm Log Out — {% if IS_LUDO_SITE %}Ludo Nepal{% else %}ChessArena{% endif %}{% endblock %}
 
 {% block content %}
 <div class="auth-wrap">
@@ -12,7 +12,7 @@
     <form method="post" action="{% url 'accounts:logout' %}">
       {% csrf_token %}
       <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-bottom:10px;">Yes, Log Me Out Securely</button>
-      <a href="{% url 'ludo:lobby' %}" class="btn btn-secondary btn-block">Cancel &amp; Stay Signed In</a>
+      <a href="{% if IS_LUDO_SITE %}{% url 'ludo:lobby' %}{% else %}{% url 'chess:play' %}{% endif %}" class="btn btn-secondary btn-block">Cancel &amp; Stay Signed In</a>
     </form>
   </div>
 </div>

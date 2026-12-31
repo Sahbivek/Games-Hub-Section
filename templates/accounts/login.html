@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Secure Log In — {{ SITE_BRAND_NAME|default:"Ludo Nepal" }}{% endblock %}
+{% block title %}Secure Log In — {% if IS_LUDO_SITE %}Ludo Nepal{% else %}ChessArena{% endif %}{% endblock %}
 
 {% block content %}
 <div class="auth-wrap">
@@ -9,13 +9,21 @@
         🔐
       </div>
       <h1>Secure Sign In</h1>
-      <p>Play <strong>Online Ludo</strong> &amp; <strong>Chess</strong> using your verified <strong>Email</strong> or <strong>Mobile Number</strong></p>
+      {% if IS_LUDO_SITE %}
+      <p>Play <strong>Online Ludo</strong> using your verified <strong>Email</strong> or <strong>Mobile Number</strong></p>
+      {% else %}
+      <p>Play <strong>ChessArena Online</strong> using your verified <strong>Email</strong> or <strong>Mobile Number</strong></p>
+      {% endif %}
     </div>
 
     <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;">
       <span style="font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:#eef5f0;color:#294e35;border:1px solid #bdd6c5;">🛡 Brute-Force Lockout</span>
       <span style="font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:#eef5f0;color:#294e35;border:1px solid #bdd6c5;">✉ Standard Email Verified</span>
+      {% if IS_LUDO_SITE %}
       <span style="font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:#eef5f0;color:#294e35;border:1px solid #bdd6c5;">🏆 1,000-Pt Org Gift Protected</span>
+      {% else %}
+      <span style="font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:#eef5f0;color:#294e35;border:1px solid #bdd6c5;">♟ Real-Time ELO Protected</span>
+      {% endif %}
     </div>
 
     <form method="post" novalidate>
@@ -62,7 +70,11 @@
     <div class="auth-footer">
       New player? <a href="{% url 'accounts:signup' %}">Create a secure free account</a>
       <div style="margin-top:10px;font-size:11px;color:var(--text-muted);line-height:1.45;">
-        5 failed attempts trigger a 15-minute lockout. Every online match is server-verified for fair Organization Gift scoring.
+        {% if IS_LUDO_SITE %}
+          5 failed attempts trigger a 15-minute lockout. Every online match is server-verified for fair Organization Gift scoring.
+        {% else %}
+          5 failed attempts trigger a 15-minute lockout. ChessArena is free and never asks for credit card or payment details.
+        {% endif %}
       </div>
     </div>
   </div>

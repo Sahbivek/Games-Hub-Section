@@ -24,18 +24,18 @@ def board_from_fen(fen: str) -> chess.Board:
 
 
 def get_legal_moves_map(fen: str) -> dict:
-    """Return {from_sq: [{to, promotion_required, is_capture, uci}, ...]}."""
+    """Return {from_sq: [{to, is_promotion, is_capture, is_castle, is_en_passant}, ...]}."""
     board = board_from_fen(fen)
     result = {}
     for move in board.legal_moves:
         from_sq = chess.square_name(move.from_square)
         to_sq = chess.square_name(move.to_square)
-        is_promo = move.promotion is not None
-        is_cap = board.is_capture(move)
         entry = {
             "to": to_sq,
-            "is_promotion": is_promo,
-            "is_capture": is_cap,
+            "is_promotion": move.promotion is not None,
+            "is_capture": board.is_capture(move),
+            "is_castle": board.is_castling(move),
+            "is_en_passant": board.is_en_passant(move),
         }
         lst = result.setdefault(from_sq, [])
         if not any(item["to"] == to_sq for item in lst):

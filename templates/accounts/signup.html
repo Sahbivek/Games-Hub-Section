@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Create Secure Account — {{ SITE_BRAND_NAME|default:"Ludo Nepal" }}{% endblock %}
+{% block title %}Create Secure Account — {% if IS_LUDO_SITE %}Ludo Nepal{% else %}ChessArena{% endif %}{% endblock %}
 
 {% block content %}
 <div class="auth-wrap">
@@ -9,7 +9,11 @@
         🛡
       </div>
       <h1>Create Secure Account</h1>
+      {% if IS_LUDO_SITE %}
       <p>Register with a <strong>standard Email</strong> or <strong>Mobile Number</strong> to compete for the <strong>1,000-Point Organization Gift</strong>!</p>
+      {% else %}
+      <p>Register with a <strong>standard Email</strong> or <strong>Mobile Number</strong> to play <strong>ChessArena</strong> online and represent your country!</p>
+      {% endif %}
     </div>
 
     <form method="post" novalidate>

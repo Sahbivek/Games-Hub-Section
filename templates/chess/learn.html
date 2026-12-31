@@ -1,39 +1,164 @@
 {% extends "base.html" %}
-{% block title %}Learn Chess — ChessArena{% endblock %}
+{% load static %}
+{% block title %}Learn Chess — Piece Moves &amp; Strategy | ChessArena{% endblock %}
 
 {% block content %}
 <div class="section-header">
-  <h1>Learn Chess Basics &amp; Strategy</h1>
-  <a href="{% url 'chess:puzzles' %}" class="btn btn-primary btn-sm">Practice Puzzles</a>
+  <div>
+    <h1>Learn Chess Pieces &amp; Steps</h1>
+    <p style="margin:4px 0 0;color:var(--text-muted);font-size:14px;">
+      Clear guide to every chess piece (goti), its point value, legal steps, captures, and special rules.
+    </p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="{% url 'chess:train' %}" class="btn btn-secondary btn-sm">Practice vs AI</a>
+    <a href="{% url 'chess:puzzles' %}" class="btn btn-primary btn-sm">Solve Puzzles</a>
+  </div>
 </div>
 
-<div class="grid-3" style="margin-bottom:18px;">
-  <div class="card"><h3 class="card-title">♙ Pawn (1 pt)</h3><p style="color:#b0aea9;margin:0;font-size:14px;">Moves forward 1 square (or 2 on its first move). Captures diagonally. Reaches the 8th rank to promote to a Queen, Rook, Bishop, or Knight!</p></div>
-  <div class="card"><h3 class="card-title">♘ Knight (3 pts)</h3><p style="color:#b0aea9;margin:0;font-size:14px;">Moves in an "L" shape (2+1 squares) and is the only piece that can jump over other pieces. Great for forks!</p></div>
-  <div class="card"><h3 class="card-title">♗ Bishop (3 pts)</h3><p style="color:#b0aea9;margin:0;font-size:14px;">Slides diagonally across any number of open squares. Each player starts with a light-squared and dark-squared bishop.</p></div>
-  <div class="card"><h3 class="card-title">♖ Rook (5 pts)</h3><p style="color:#b0aea9;margin:0;font-size:14px;">Moves horizontally and vertically. Essential for castling, open files, and endgame checkmates.</p></div>
-  <div class="card"><h3 class="card-title">♕ Queen (9 pts)</h3><p style="color:#b0aea9;margin:0;font-size:14px;">The strongest piece on the board—combines the power of both Rook and Bishop along ranks, files, and diagonals.</p></div>
-  <div class="card"><h3 class="card-title">♔ King (Priceless)</h3><p style="color:#b0aea9;margin:0;font-size:14px;">Moves 1 square in any direction. Keep your king safe—if it is attacked with no escape, it's Checkmate!</p></div>
+<!-- Step Legend -->
+<div class="card" style="padding:12px 16px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+  <strong style="font-size:13px;color:var(--charcoal);">Board Step Legend:</strong>
+  <div class="mg-legend" style="gap:14px;">
+    <span class="mg-leg-item"><i class="mg-dot move"></i>Legal Move</span>
+    <span class="mg-leg-item"><i class="mg-dot capture"></i>Capture Enemy</span>
+    <span class="mg-leg-item"><i class="mg-dot castle"></i>Castling</span>
+    <span class="mg-leg-item"><i class="mg-dot ep"></i>En Passant</span>
+    <span class="mg-leg-item"><i class="mg-dot promo"></i>Pawn Promotion</span>
+  </div>
 </div>
 
+<!-- All 6 Piece Step Guides with Interactive Mini-Boards -->
+<div class="grid-2" style="margin-bottom:20px;" id="pieceGuidesGrid"></div>
+
+<!-- Special Rules & Opening Principles -->
 <div class="grid-2">
   <div class="card">
-    <h2 class="card-title">Special Rules</h2>
-    <ul style="color:#d0ceca;font-size:14px;padding-left:18px;margin:0;display:flex;flex-direction:column;gap:8px;">
-      <li><strong>Castling:</strong> Move your king 2 squares toward an unmoved rook to tuck your king safely away.</li>
-      <li><strong>En Passant:</strong> Special pawn capture when an enemy pawn advances 2 squares beside yours.</li>
-      <li><strong>Pawn Promotion:</strong> Reaching the far rank lets you transform your pawn into a Queen, Rook, Bishop, or Knight.</li>
-      <li><strong>Draws:</strong> Stalemate, threefold repetition, insufficient material, 50-move rule, or mutual agreement.</li>
+    <h2 class="card-title">Special Rules (Must Know)</h2>
+    <ul style="color:var(--text-body);font-size:14px;padding-left:18px;margin:0;display:flex;flex-direction:column;gap:9px;">
+      <li><strong>Castling (O-O / O-O-O):</strong> Once per game, move your King 2 squares toward an unmoved Rook; the Rook jumps next to the King. Path must be empty, King cannot start in, cross, or end in check.</li>
+      <li><strong>En Passant (EP):</strong> When an enemy pawn advances 2 squares from its starting row and lands right beside your pawn, you may capture it diagonally on the very next turn as if it had moved only 1 square.</li>
+      <li><strong>Pawn Promotion (★):</strong> When your pawn reaches the opposite end (rank 8 for White, rank 1 for Black), immediately upgrade it to a <strong>Queen, Rook, Bishop, or Knight</strong>.</li>
+      <li><strong>Check &amp; Checkmate:</strong> If a King is attacked, it is in <strong>Check</strong> and must escape immediately. If no legal move removes the attack, it is <strong>Checkmate</strong> and the game ends.</li>
+      <li><strong>Draws:</strong> Stalemate (no legal moves while not in check), threefold repetition, insufficient material, 50-move rule, or mutual agreement.</li>
     </ul>
   </div>
   <div class="card">
-    <h2 class="card-title">Opening Principles</h2>
-    <ul style="color:#d0ceca;font-size:14px;padding-left:18px;margin:0;display:flex;flex-direction:column;gap:8px;">
-      <li>Control the center squares (<code>e4</code>, <code>d4</code>, <code>e5</code>, <code>d5</code>) early.</li>
-      <li>Develop your Knights and Bishops before bringing out the Queen.</li>
-      <li>Castle early to protect your King and connect your Rooks.</li>
-      <li>Never move the same piece twice without a tactical reason.</li>
+    <h2 class="card-title">Opening Principles (Win More Games)</h2>
+    <ul style="color:var(--text-body);font-size:14px;padding-left:18px;margin:0;display:flex;flex-direction:column;gap:9px;">
+      <li><strong>1. Control the Center:</strong> Push pawns to <code>e4</code>/<code>d4</code> (or <code>e5</code>/<code>d5</code>) to control key central squares.</li>
+      <li><strong>2. Develop Minor Pieces First:</strong> Bring out both <strong>Knights</strong> and <strong>Bishops</strong> toward the center before moving the Queen.</li>
+      <li><strong>3. Castle Early:</strong> Keep your King tucked safely behind pawns and connect your Rooks.</li>
+      <li><strong>4. Don't Move Twice Unnecessarily:</strong> Develop a new piece each turn instead of repeating moves in the opening.</li>
+      <li><strong>5. Watch Every Threat:</strong> Before clicking your move, check what enemy pieces attack your square!</li>
     </ul>
   </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/pieces.js' %}?v=premium-6"></script>
+<script>
+  (function () {
+    const grid = document.getElementById("pieceGuidesGrid");
+    if (!grid || !window.CHESS_PIECES) return;
+
+    // 5x5 mini-board definitions (row 0 = top, col 0 = left)
+    const diagrams = [
+      {
+        code: "P",
+        center: [3, 2],
+        moves: [[2, 2], [1, 2]],
+        captures: [[2, 1], [2, 3]],
+        enemies: { "2,1": "p", "2,3": "p" },
+      },
+      {
+        code: "N",
+        center: [2, 2],
+        moves: [[0, 1], [0, 3], [1, 0], [1, 4], [3, 0], [3, 4], [4, 1], [4, 3]],
+        captures: [[0, 3]],
+        enemies: { "0,3": "p" },
+      },
+      {
+        code: "B",
+        center: [2, 2],
+        moves: [[1, 1], [0, 0], [1, 3], [0, 4], [3, 1], [4, 0], [3, 3], [4, 4]],
+        captures: [[0, 4]],
+        enemies: { "0,4": "n" },
+      },
+      {
+        code: "R",
+        center: [2, 2],
+        moves: [[1, 2], [0, 2], [3, 2], [4, 2], [2, 1], [2, 0], [2, 3], [2, 4]],
+        captures: [[2, 4]],
+        enemies: { "2,4": "b" },
+      },
+      {
+        code: "Q",
+        center: [2, 2],
+        moves: [
+          [1, 2], [0, 2], [3, 2], [4, 2], [2, 1], [2, 0], [2, 3], [2, 4],
+          [1, 1], [0, 0], [1, 3], [0, 4], [3, 1], [4, 0], [3, 3], [4, 4],
+        ],
+        captures: [[0, 2]],
+        enemies: { "0,2": "r" },
+      },
+      {
+        code: "K",
+        center: [2, 2],
+        moves: [[1, 1], [1, 2], [1, 3], [2, 1], [2, 3], [3, 1], [3, 2], [3, 3]],
+        captures: [[1, 3]],
+        castle: [[2, 4]],
+        enemies: { "1,3": "p" },
+      },
+    ];
+
+    grid.innerHTML = diagrams.map((d) => {
+      const info = window.CHESS_PIECES.getInfo(d.code);
+      const wSvg = window.CHESS_PIECES.get("w" + d.code);
+      const bSvg = window.CHESS_PIECES.get("b" + d.code);
+      const moveSet = new Set(d.moves.map(([r, c]) => `${r},${c}`));
+      const capSet = new Set((d.captures || []).map(([r, c]) => `${r},${c}`));
+      const castleSet = new Set((d.castle || []).map(([r, c]) => `${r},${c}`));
+
+      let cells = "";
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          const key = `${r},${c}`;
+          const shade = (r + c) % 2 === 0 ? "l" : "d";
+          let inner = "";
+          if (r === d.center[0] && c === d.center[1]) {
+            inner = wSvg;
+          } else if (castleSet.has(key)) {
+            inner = `<span class="msq-castle" title="Castling step">⇄</span>`;
+          } else if (d.enemies && d.enemies[key]) {
+            inner = `${window.CHESS_PIECES.fromFenChar(d.enemies[key])}<span class="msq-cap"></span>`;
+          } else if (capSet.has(key)) {
+            inner = `<span class="msq-cap"></span>`;
+          } else if (moveSet.has(key)) {
+            inner = `<span class="msq-dot"></span>`;
+          }
+          cells += `<div class="msq ${shade}">${inner}</div>`;
+        }
+      }
+
+      const stepsHtml = info.steps.map((s) => `<li>${s}</li>`).join("");
+      return `
+        <div class="card piece-guide-card">
+          <div class="pg-head">
+            <div class="pg-pair">${wSvg}${bSvg}</div>
+            <div>
+              <h2 class="pg-name">${info.name} <span class="mg-pts">${info.points}</span></h2>
+              <div class="pg-dir">${info.direction}</div>
+            </div>
+          </div>
+          <div class="pg-body">
+            <div class="mini-step-board" aria-label="${info.name} step diagram">${cells}</div>
+            <ul class="pg-steps">${stepsHtml}</ul>
+          </div>
+        </div>
+      `;
+    }).join("");
+  })();
+</script>
 {% endblock %}
