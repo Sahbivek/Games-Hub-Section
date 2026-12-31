@@ -7,7 +7,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 _DEV_SECRET_KEY = "django-insecure-chessarena-dev-change-me-in-production-9f8e7d6c5b4a"
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", _DEV_SECRET_KEY)
 
-DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
+_DEFAULT_DEBUG = "0" if os.environ.get("RENDER") else "1"
+DEBUG = os.environ.get("DJANGO_DEBUG", _DEFAULT_DEBUG) == "1"
 
 if not DEBUG and SECRET_KEY == _DEV_SECRET_KEY:
     warnings.warn(
