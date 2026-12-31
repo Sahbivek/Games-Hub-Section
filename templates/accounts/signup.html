@@ -75,6 +75,9 @@
 
     <div class="auth-footer">
       Already have an account? <a href="{% url 'accounts:login' %}">Log In</a>
+      <div style="margin-top:10px;font-size:11px;color:#8b8984;line-height:1.45;">
+        ChessArena is a free online chess game. We never ask for credit card or payment information to sign up.
+      </div>
     </div>
   </div>
 </div>
@@ -85,7 +88,8 @@
     const img = document.getElementById('signupFlagImg');
     function upd(){
       if(!sel || !img) return;
-      const code = (sel.value || 'us').toLowerCase();
+      const rawCode = (sel.value || 'us').toLowerCase();
+      const code = /^[a-z]{2}$/.test(rawCode) ? rawCode : 'us';
       img.src = `https://flagcdn.com/24x18/${code}.png`;
       img.alt = code.toUpperCase();
     }

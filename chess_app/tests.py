@@ -102,6 +102,25 @@ class AuthAndPagesTest(TestCase):
         self.assertEqual(c.get("/accounts/profile/").status_code, 200)
         self.assertEqual(c.get("/play/").status_code, 200)
 
+    def test_security_headers_and_search_auth(self):
+        c = Client()
+        resp = c.get("/")
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("Content-Security-Policy", resp.headers)
+        self.assertEqual(resp.headers.get("X-Content-Type-Options"), "nosniff")
+        self.assertEqual(resp.headers.get("X-Frame-Options"), "DENY")
+        self.assertEqual(resp.headers.get("Referrer-Policy"), "strict-origin-when-cross-origin")
+        self.assertIn("Permissions-Policy", resp.headers)
+
+        # Unauthenticated requests to player search API (email/phone lookup) must redirect to login
+        api_unauth = c.get(reverse("accounts:search_players_api"), {"q": "hero@example.com"})
+        self.assertEqual(api_unauth.status_code, 302)
+
+        c.force_login(self.email_user)
+        api_auth = c.get(reverse("accounts:search_players_api"), {"q": "phonehero"})
+        self.assertEqual(api_auth.status_code, 200)
+        self.assertEqual(len(api_auth.json()["players"]), 1)
+
     def test_challenge_by_mobile_number(self):
         c = Client()
         c.force_login(self.email_user)

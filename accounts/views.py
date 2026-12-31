@@ -138,6 +138,7 @@ def player_detail_view(request, username):
     )
 
 
+@login_required
 def search_players_api(request):
     q = (request.GET.get("q") or "").strip()
     if len(q) < 1:

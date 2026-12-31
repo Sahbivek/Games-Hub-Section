@@ -56,11 +56,19 @@
     drawBtn: document.getElementById("drawBtn"),
   };
 
+  function safeUrl(raw, fallback) {
+    const val = String(raw || "");
+    if (val.startsWith("https://") || val.startsWith("/")) return val;
+    return fallback;
+  }
+
   function flagHtml(player, size = "sm") {
     if (!player || !player.country) return "";
-    const c = escapeHtml(player.country.toUpperCase());
+    const rawCode = String(player.country).toLowerCase();
+    if (!/^[a-z]{2}$/.test(rawCode)) return "";
+    const c = escapeHtml(rawCode.toUpperCase());
     const name = escapeHtml(player.country_name || c);
-    const url = escapeHtml(player.country_flag_url || `https://flagcdn.com/24x18/${player.country.toLowerCase()}.png`);
+    const url = escapeHtml(safeUrl(player.country_flag_url, `https://flagcdn.com/24x18/${rawCode}.png`));
     return `<span class="flag-wrap flag-${size}" title="${name}">
       <img src="${url}" alt="${c}" width="20" height="14" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" />
       <span class="flag-fallback flag-${size}" style="display:none;">${c}</span>
@@ -197,8 +205,8 @@
       const activeB = (viewPly === bIdx || (viewPly === null && bIdx === moves.length)) ? "current" : "";
       html += `<tr>
         <td class="move-num">${num}.</td>
-        <td class="move-cell ${activeW}" data-ply="${wIdx}">${moves[i] || ""}</td>
-        <td class="move-cell ${activeB}" data-ply="${bIdx}">${moves[i + 1] || ""}</td>
+        <td class="move-cell ${activeW}" data-ply="${wIdx}">${escapeHtml(moves[i] || "")}</td>
+        <td class="move-cell ${activeB}" data-ply="${bIdx}">${escapeHtml(moves[i + 1] || "")}</td>
       </tr>`;
     }
     els.movesTable.innerHTML = html || `<tr><td colspan="3" style="text-align:center;color:#8b8984;padding:18px;">No moves yet — make the first move!</td></tr>`;
@@ -372,15 +380,15 @@
     const fmtDelta = (d) => (d > 0 ? `<span class="delta-pos">+${d}</span>` : d < 0 ? `<span class="delta-neg">${d}</span>` : `<span class="delta-zero">0</span>`);
     els.goPlayers.innerHTML = `
       <div class="go-player">
-        <div class="avatar" style="background:${w ? w.avatar_color : '#555'}">${w ? w.initials : '?'}</div>
+        <div class="avatar" style="background:${w ? escapeHtml(w.avatar_color) : '#555'}">${w ? escapeHtml(w.initials) : '?'}</div>
         <div style="font-weight:800;font-size:14px;">${w ? escapeHtml(w.username) : '?'} ${flagHtml(w, 'sm')}</div>
-        <div style="font-size:12px;color:#b0aea9;">${w ? w.rating : ''} ${fmtDelta(state.white_rating_change)}</div>
+        <div style="font-size:12px;color:#b0aea9;">${w ? escapeHtml(w.rating) : ''} ${fmtDelta(state.white_rating_change)}</div>
       </div>
       <div class="go-vs">VS</div>
       <div class="go-player">
-        <div class="avatar" style="background:${b ? b.avatar_color : '#555'}">${b ? b.initials : '?'}</div>
+        <div class="avatar" style="background:${b ? escapeHtml(b.avatar_color) : '#555'}">${b ? escapeHtml(b.initials) : '?'}</div>
         <div style="font-weight:800;font-size:14px;">${b ? escapeHtml(b.username) : '?'} ${flagHtml(b, 'sm')}</div>
-        <div style="font-size:12px;color:#b0aea9;">${b ? b.rating : ''} ${fmtDelta(state.black_rating_change)}</div>
+        <div style="font-size:12px;color:#b0aea9;">${b ? escapeHtml(b.rating) : ''} ${fmtDelta(state.black_rating_change)}</div>
       </div>
     `;
     if (els.rematchBtn) {
