@@ -146,7 +146,7 @@ def get_country_name(code: str) -> str:
 def get_country_flag_url(code: str) -> str:
     c = (code or "").lower()
     if c in {k.lower() for k in COUNTRY_NAME_MAP}:
-        return f"https://flagcdn.com/24x18/{c}.png"
+        return f"https://flagcdn.com/w40/{c}.png"
     return ""
 
 

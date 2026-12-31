@@ -31,6 +31,37 @@ def country_flag(code: str, size: str = "md"):
     )
 
 
+@register.simple_tag
+def country_logo(code: str, size: str = "md", show_name: bool = False):
+    """Renders a branded country logo pill: crisp flag emblem + ISO code (+ optional country name)."""
+    c = (code or "UN").upper()
+    name = get_country_name(c)
+    url = get_country_flag_url(c)
+    dims = {
+        "sm": (18, 13),
+        "md": (22, 16),
+        "lg": (28, 21),
+    }.get(size, (22, 16))
+    w, h = dims
+    img_html = (
+        f'<img src="{url}" alt="{name}" width="{w}" height="{h}" loading="lazy" '
+        f'onerror="this.style.display=\'none\';" />'
+        if url
+        else ""
+    )
+    label_html = (
+        f'<span class="cl-name">{name}</span><span class="cl-code">{c}</span>'
+        if show_name
+        else f'<span class="cl-code">{c}</span>'
+    )
+    return mark_safe(
+        f'<span class="country-logo country-logo-{size}" title="{name} ({c})">'
+        f'<span class="cl-flag">{img_html}</span>'
+        f'{label_html}'
+        f'</span>'
+    )
+
+
 @register.filter
 def country_label(code: str):
     return get_country_name(code)

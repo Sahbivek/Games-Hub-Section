@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Rewards &amp; Points Ledger — 1,000-Point Organization Gift{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/ludo.css' %}?v=deluxe-2" />{% endblock %}
+
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+  <div>
+    <h1 style="margin:0;font-size:28px;font-weight:900;">🎁 Organization Gift &amp; Points Ledger</h1>
+    <p style="margin:4px 0 0;color:var(--text-muted);font-size:14px;">
+      Every point won or lost is permanently recorded for transparent, cheat-free gift verification.
+    </p>
+  </div>
+  <a href="{% url 'ludo:lobby' %}" class="btn btn-secondary btn-sm">← Ludo Lobby</a>
+</div>
+
+<div class="grid-2" style="gap:18px;margin-bottom:20px;">
+  <div class="card">
+    <h2 class="card-title">Your Gift Milestone ({{ gift_target }} Points)</h2>
+    <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:4px;">
+      <div style="font-size:34px;font-weight:900;color:#92400e;">{{ profile.points }} <span style="font-size:16px;color:var(--text-muted);">/ {{ gift_target }} pts</span></div>
+      <div style="font-weight:800;color:var(--green);">{{ profile.gift_progress_pct }}%</div>
+    </div>
+    <div class="gift-progress-track light" style="height:14px;">
+      <div class="gift-progress-fill" style="width:{{ profile.gift_progress_pct }}%;"></div>
+    </div>
+    <div style="font-size:13px;color:var(--text-body);margin:10px 0 14px;">
+      Record: <strong>{{ profile.wins }}W</strong> / <strong>{{ profile.losses }}L</strong> • Captures: <strong>{{ profile.total_captures }}</strong> • Gifts Claimed: <strong>{{ profile.total_gifts_claimed }}</strong>
+    </div>
+
+    {% if not request.user.is_contact_verified %}
+      <div style="background:#fff4e5;border:1px solid #f0c987;border-radius:10px;padding:12px;margin-bottom:12px;font-size:13px;color:#78350f;">
+        <strong>Security Step Required:</strong> Verify your standard <strong>Email</strong> or <strong>Mobile Number</strong> with a 6-digit OTP before claiming the Organization Gift.
+        <div style="margin-top:8px;">
+          <a href="{% url 'accounts:verify_contact' %}" class="btn btn-primary btn-sm">🛡 Verify Now →</a>
+        </div>
+      </div>
+    {% endif %}
+
+    {% if profile.is_gift_eligible and request.user.is_contact_verified %}
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+          <label for="delivery_note">Optional Note / Department / Delivery Preference</label>
+          <input type="text" id="delivery_note" name="delivery_note" maxlength="255" placeholder="e.g. Office desk / Team / Preferred contact"
+                 style="width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border-strong);" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg btn-block">
+          🎁 Claim {{ gift_title }} ({{ gift_target }} pts)
+        </button>
+      </form>
+    {% else %}
+      <button type="button" class="btn btn-secondary btn-block" disabled>
+        {% if not profile.is_gift_eligible %}
+          Need {{ profile.points_to_gift }} more point(s) to unlock gift
+        {% else %}
+          Verify Email / Mobile to claim
+        {% endif %}
+      </button>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2 class="card-title">Your Gift Claims History</h2>
+    {% for claim in claims %}
+      <div class="player-row" style="justify-content:space-between;">
+        <div>
+          <div style="font-weight:800;">Claim #{{ claim.id }} • {{ claim.points_spent }} pts</div>
+          <div style="font-size:12px;color:var(--text-muted);">{{ claim.created_at|date:"M d, Y H:i" }}</div>
+        </div>
+        <span class="score-pill {% if claim.status == 'rejected' %}loss{% else %}win{% endif %}">{{ claim.get_status_display }}</span>
+      </div>
+    {% empty %}
+      <p style="color:var(--text-muted);font-size:13px;">No gift claims submitted yet. Reach <strong>{{ gift_target }} points</strong> and claim your reward here!</p>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card">
+  <h2 class="card-title">Immutable Points Transaction Ledger</h2>
+  {% if transactions %}
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <thead>
+          <tr style="border-bottom:1px solid var(--border-light);text-align:left;color:var(--text-muted);">
+            <th style="padding:8px;">Time</th>
+            <th style="padding:8px;">Type</th>
+            <th style="padding:8px;">Reason</th>
+            <th style="padding:8px;text-align:right;">Change</th>
+            <th style="padding:8px;text-align:right;">Balance</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for tx in transactions %}
+            <tr style="border-bottom:1px solid var(--border-light);">
+              <td style="padding:8px;color:var(--text-muted);white-space:nowrap;">{{ tx.created_at|date:"M d, H:i" }}</td>
+              <td style="padding:8px;font-weight:700;">{{ tx.get_tx_type_display }}</td>
+              <td style="padding:8px;">{{ tx.reason }}</td>
+              <td style="padding:8px;text-align:right;">
+                <span class="score-pill {% if tx.delta >= 0 %}win{% else %}loss{% endif %}">
+                  {% if tx.delta >= 0 %}+{% endif %}{{ tx.delta }} pts
+                </span>
+              </td>
+              <td style="padding:8px;text-align:right;font-weight:800;">{{ tx.balance_after }} pts</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p style="color:var(--text-muted);margin:0;">No point transactions yet. Play your first online Ludo match to start earning!</p>
+  {% endif %}
+</div>
+{% endblock %}

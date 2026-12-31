@@ -1,9 +1,17 @@
 from django import forms
 from django.contrib.auth import authenticate, get_user_model
+from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 
 from .countries import COUNTRY_CHOICES, normalize_phone
 from .models import AVATAR_COLORS
+from .security import (
+    clear_failed_logins,
+    get_client_ip,
+    is_login_locked,
+    record_failed_login,
+    validate_standard_email,
+)
 
 Player = get_user_model()
 
@@ -16,7 +24,12 @@ class SignUpForm(forms.ModelForm):
     )
     email = forms.EmailField(
         required=False,
-        widget=forms.EmailInput(attrs={"placeholder": "you@example.com (optional if mobile given)", "autocomplete": "email"}),
+        widget=forms.EmailInput(
+            attrs={
+                "placeholder": "firstname.lastname@gmail.com",
+                "autocomplete": "email",
+            }
+        ),
     )
     phone_number = forms.CharField(
         required=False,
@@ -30,8 +43,8 @@ class SignUpForm(forms.ModelForm):
     )
     password1 = forms.CharField(
         label="Password",
-        min_length=6,
-        widget=forms.PasswordInput(attrs={"placeholder": "Minimum 6 characters", "autocomplete": "new-password"}),
+        min_length=8,
+        widget=forms.PasswordInput(attrs={"placeholder": "Strong password (min 8 characters)", "autocomplete": "new-password"}),
     )
     password2 = forms.CharField(
         label="Confirm Password",
@@ -51,7 +64,7 @@ class SignUpForm(forms.ModelForm):
         return username
 
     def clean_email(self):
-        email = (self.cleaned_data.get("email") or "").strip().lower()
+        email = validate_standard_email(self.cleaned_data.get("email") or "")
         if email and Player.objects.filter(email__iexact=email).exists():
             raise ValidationError("An account with this email already exists.")
         return email or None
@@ -76,7 +89,16 @@ class SignUpForm(forms.ModelForm):
         pw2 = cleaned.get("password2")
 
         if not email and not phone:
-            raise ValidationError("Please provide either an Email address or a Mobile number (or both).")
+            raise ValidationError("Please provide either a standard Email address or a Mobile number (or both).")
+        if pw1:
+            tmp_user = Player(
+                username=cleaned.get("username") or "",
+                email=email or "",
+            )
+            try:
+                validate_password(pw1, user=tmp_user)
+            except ValidationError as exc:
+                self.add_error("password1", exc)
         if pw1 and pw2 and pw1 != pw2:
             self.add_error("password2", "Passwords do not match.")
         return cleaned
@@ -119,12 +141,28 @@ class LoginForm(forms.Form):
 
     def clean(self):
         cleaned = super().clean()
-        identifier = cleaned.get("identifier")
+        identifier = (cleaned.get("identifier") or "").strip()
         password = cleaned.get("password")
+        ip = get_client_ip(self.request)
         if identifier and password:
+            locked, remaining = is_login_locked(ip, identifier)
+            if locked:
+                mins = max(1, (remaining + 59) // 60)
+                raise ValidationError(
+                    f"Too many failed login attempts. For your security, login is temporarily locked for ~{mins} minute(s)."
+                )
             user = authenticate(self.request, username=identifier, password=password)
             if user is None:
-                raise ValidationError("Invalid email/mobile number or password.")
+                attempts, now_locked = record_failed_login(ip, identifier)
+                if now_locked:
+                    raise ValidationError(
+                        "Account temporarily locked for 15 minutes due to 5 failed attempts."
+                    )
+                remaining_tries = max(0, 5 - attempts)
+                raise ValidationError(
+                    f"Invalid email/mobile number or password. ({remaining_tries} attempt(s) remaining before temporary lockout.)"
+                )
+            clear_failed_logins(ip, identifier)
             self.user_cache = user
         return cleaned
 
@@ -150,7 +188,7 @@ class ProfileEditForm(forms.ModelForm):
         }
 
     def clean_email(self):
-        email = (self.cleaned_data.get("email") or "").strip().lower()
+        email = validate_standard_email(self.cleaned_data.get("email") or "")
         if email and Player.objects.filter(email__iexact=email).exclude(pk=self.instance.pk).exists():
             raise ValidationError("Another account already uses this email.")
         return email or None
@@ -176,3 +214,27 @@ class ProfileEditForm(forms.ModelForm):
         if not cleaned.get("email") and not cleaned.get("phone_number"):
             raise ValidationError("Keep at least an email address or a mobile number on your account.")
         return cleaned
+
+
+class VerifyOTPForm(forms.Form):
+    channel = forms.ChoiceField(choices=[("email", "Email"), ("phone", "Mobile")], widget=forms.HiddenInput())
+    code = forms.CharField(
+        label="6-Digit Verification Code",
+        min_length=6,
+        max_length=6,
+        widget=forms.TextInput(
+            attrs={
+                "placeholder": "Enter 6-digit code",
+                "inputmode": "numeric",
+                "autocomplete": "one-time-code",
+                "maxlength": "6",
+                "style": "letter-spacing:0.25em;font-weight:800;font-size:18px;text-align:center;",
+            }
+        ),
+    )
+
+    def clean_code(self):
+        code = (self.cleaned_data.get("code") or "").strip()
+        if not code.isdigit() or len(code) != 6:
+            raise ValidationError("Enter the exact 6-digit numeric verification code.")
+        return code

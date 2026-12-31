@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Confirm Log Out — Games Hub{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card" style="text-align:center;">
+    <div style="font-size:42px;margin-bottom:8px;">🔒</div>
+    <h1 style="margin:0 0 8px;">Confirm Log Out</h1>
+    <p style="color:var(--text-muted);margin-bottom:20px;">
+      For CSRF security, logging out requires confirmation.
+    </p>
+    <form method="post" action="{% url 'accounts:logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-bottom:10px;">Yes, Log Me Out Securely</button>
+      <a href="{% url 'ludo:lobby' %}" class="btn btn-secondary btn-block">Cancel &amp; Stay Signed In</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

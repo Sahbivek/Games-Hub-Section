@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Security Verification — Games Hub{% endblock %}
+
+{% block content %}
+<div style="max-width:780px;margin:0 auto;">
+  <div class="card" style="margin-bottom:20px;">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap;">
+      <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#294e35,#3b6e4c);display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;flex-shrink:0;">
+        🛡
+      </div>
+      <div style="flex:1;min-width:200px;">
+        <h1 style="margin:0;font-size:24px;font-weight:900;">Account Security &amp; Verification</h1>
+        <p style="margin:4px 0 0;color:var(--text-muted);font-size:14px;">
+          Verify your standard <strong>Email</strong> or <strong>Mobile Number</strong> with a 6-digit OTP to secure your account and unlock <strong>1,000-Point Organization Gift</strong> claims.
+        </p>
+      </div>
+      {% if player.is_contact_verified %}
+        <span style="background:#e6f6ec;color:#1d6b3b;border:1px solid #9ad3b0;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:800;">✓ Verified Account</span>
+      {% else %}
+        <span style="background:#fff4e5;color:#9a5b00;border:1px solid #f0c987;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:800;">Verification Recommended</span>
+      {% endif %}
+    </div>
+
+    {% if dev_preview %}
+      <div style="background:#eef5ff;border:1px solid #9fc0f5;border-radius:10px;padding:12px 16px;margin-bottom:16px;color:#1b3e76;font-size:14px;">
+        <strong>Demo / Local Dev OTP Preview ({{ dev_preview.channel|title }}):</strong>
+        Your 6-digit code is
+        <span style="font-family:monospace;font-size:20px;font-weight:900;letter-spacing:0.2em;background:#fff;padding:3px 10px;border-radius:6px;border:1px solid #9fc0f5;margin-left:6px;">{{ dev_preview.code }}</span>
+      </div>
+    {% endif %}
+
+    <div class="grid-2" style="gap:16px;">
+      <!-- Email Verification Card -->
+      <div style="background:var(--surface-alt);border:1px solid var(--border-light);border-radius:12px;padding:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="font-size:15px;">📧 Standard Email</strong>
+          {% if player.email_verified %}
+            <span style="color:#1d6b3b;font-size:12px;font-weight:800;">✓ Verified</span>
+          {% else %}
+            <span style="color:#9a5b00;font-size:12px;font-weight:700;">Unverified</span>
+          {% endif %}
+        </div>
+        <div style="font-size:13px;color:var(--text-body);margin-bottom:12px;">
+          {% if player.email %}
+            {{ masked_email }}
+          {% else %}
+            <span style="color:var(--text-muted);">No email added yet. <a href="{% url 'accounts:profile' %}" style="color:var(--green);font-weight:700;">Add email →</a></span>
+          {% endif %}
+        </div>
+        {% if player.email and not player.email_verified %}
+          <form method="post" style="margin-bottom:12px;">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="send_otp" />
+            <input type="hidden" name="channel" value="email" />
+            <button type="submit" class="btn btn-primary btn-sm btn-block">Send 6-Digit Email Code</button>
+          </form>
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="verify_otp" />
+            <input type="hidden" name="channel" value="email" />
+            <input type="text" name="code" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit code" required
+                   style="width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border-strong);font-weight:800;text-align:center;letter-spacing:0.2em;margin-bottom:8px;" />
+            <button type="submit" class="btn btn-secondary btn-sm btn-block">Verify Email</button>
+          </form>
+        {% endif %}
+      </div>
+
+      <!-- Mobile Verification Card -->
+      <div style="background:var(--surface-alt);border:1px solid var(--border-light);border-radius:12px;padding:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="font-size:15px;">📱 Mobile Number</strong>
+          {% if player.phone_verified %}
+            <span style="color:#1d6b3b;font-size:12px;font-weight:800;">✓ Verified</span>
+          {% else %}
+            <span style="color:#9a5b00;font-size:12px;font-weight:700;">Unverified</span>
+          {% endif %}
+        </div>
+        <div style="font-size:13px;color:var(--text-body);margin-bottom:12px;">
+          {% if player.phone_number %}
+            {{ masked_phone }}
+          {% else %}
+            <span style="color:var(--text-muted);">No mobile added yet. <a href="{% url 'accounts:profile' %}" style="color:var(--green);font-weight:700;">Add mobile →</a></span>
+          {% endif %}
+        </div>
+        {% if player.phone_number and not player.phone_verified %}
+          <form method="post" style="margin-bottom:12px;">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="send_otp" />
+            <input type="hidden" name="channel" value="phone" />
+            <button type="submit" class="btn btn-primary btn-sm btn-block">Send 6-Digit SMS Code</button>
+          </form>
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="verify_otp" />
+            <input type="hidden" name="channel" value="phone" />
+            <input type="text" name="code" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit code" required
+                   style="width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--border-strong);font-weight:800;text-align:center;letter-spacing:0.2em;margin-bottom:8px;" />
+            <button type="submit" class="btn btn-secondary btn-sm btn-block">Verify Mobile</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;">
+      <a href="{% url 'ludo:lobby' %}" class="btn btn-primary">Go to Online Ludo Arena →</a>
+      <a href="{% url 'accounts:profile' %}" class="btn btn-secondary">Back to Profile</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title">Recent Security Activity Log</h2>
+    {% if recent_logs %}
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:13px;">
+          <thead>
+            <tr style="border-bottom:1px solid var(--border-light);text-align:left;color:var(--text-muted);">
+              <th style="padding:8px;">Event</th>
+              <th style="padding:8px;">IP Address</th>
+              <th style="padding:8px;">Details</th>
+              <th style="padding:8px;">Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for log in recent_logs %}
+              <tr style="border-bottom:1px solid var(--border-light);">
+                <td style="padding:8px;font-weight:700;">{{ log.get_event_display }}</td>
+                <td style="padding:8px;font-family:monospace;font-size:12px;">{{ log.ip_address|default:"—" }}</td>
+                <td style="padding:8px;color:var(--text-muted);">{{ log.details|default:"—" }}</td>
+                <td style="padding:8px;color:var(--text-muted);white-space:nowrap;">{{ log.created_at|date:"M d, H:i" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p style="color:var(--text-muted);margin:0;">No security events recorded yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

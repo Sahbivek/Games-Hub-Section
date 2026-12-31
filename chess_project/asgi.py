@@ -8,14 +8,15 @@ django_asgi_app = get_asgi_application()
 from channels.auth import AuthMiddlewareStack  # noqa: E402
 from channels.routing import ProtocolTypeRouter, URLRouter  # noqa: E402
 from channels.security.websocket import AllowedHostsOriginValidator  # noqa: E402
-from chess_app.routing import websocket_urlpatterns  # noqa: E402
+from chess_app.routing import websocket_urlpatterns as chess_ws_patterns  # noqa: E402
+from ludo_app.routing import websocket_urlpatterns as ludo_ws_patterns  # noqa: E402
 
 application = ProtocolTypeRouter(
     {
         "http": django_asgi_app,
         "websocket": AllowedHostsOriginValidator(
             AuthMiddlewareStack(
-                URLRouter(websocket_urlpatterns)
+                URLRouter(chess_ws_patterns + ludo_ws_patterns)
             )
         ),
     }

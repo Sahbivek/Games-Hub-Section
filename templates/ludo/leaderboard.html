@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% load static chess_tags %}
+{% block title %}Ludo Leaderboard — 1,000-Point Organization Gift{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/ludo.css' %}?v=deluxe-3" />{% endblock %}
+
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+  <div>
+    <h1 style="margin:0;font-size:28px;font-weight:900;">🏆 Ludo High-Score Leaderboard</h1>
+    <p style="margin:4px 0 0;color:var(--text-muted);font-size:14px;">
+      Highest-scoring verified player targeting <strong>{{ gift_target }} points</strong> earns the <strong>{{ gift_title }}</strong>!
+    </p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="{% url 'ludo:rewards' %}" class="btn btn-primary btn-sm">🎁 Claim / Rewards</a>
+    <a href="{% url 'ludo:lobby' %}" class="btn btn-secondary btn-sm">← Ludo Lobby</a>
+  </div>
+</div>
+
+{% if champion %}
+<div class="champion-pill">
+  <div class="champion-crown">👑</div>
+  <div style="flex:1;">
+    <div style="font-size:11px;font-weight:900;letter-spacing:0.06em;color:#92400e;text-transform:uppercase;">Current #1 Top Scorer</div>
+    <div style="font-size:18px;font-weight:900;color:#451a03;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px;">
+      <span>{{ champion.player.username }}</span>
+      {% country_logo champion.player.country 'md' True %}
+      <span class="tier-badge" style="background:{{ champion.rank_tier.bg }};color:{{ champion.rank_tier.color }};">{{ champion.rank_tier.name }}</span>
+      <span>— {{ champion.points }} / {{ gift_target }} pts ({{ champion.wins }}W / {{ champion.losses }}L)</span>
+    </div>
+  </div>
+  {% if champion.is_gift_eligible %}
+    <span class="score-pill win">🎁 GIFT ELIGIBLE!</span>
+  {% else %}
+    <span style="font-size:12px;font-weight:800;color:#92400e;">{{ champion.points_to_gift }} pts to gift</span>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if country_cup %}
+<div class="card" style="margin-bottom:20px;">
+  <h2 class="card-title" style="margin-bottom:12px;">Country Cup Standings (Country Logos)</h2>
+  <div class="country-cup-grid">
+    {% for cc in country_cup %}
+      <a href="{% url 'ludo:leaderboard' %}?country={{ cc.code }}" class="country-cup-card">
+        <span class="cc-rank">#{{ forloop.counter }}</span>
+        <span class="cc-flag">
+          {% if cc.flag_url %}<img src="{{ cc.flag_url }}" alt="{{ cc.name }}" width="30" height="21" loading="lazy" />{% endif %}
+        </span>
+        <div style="flex:1;min-width:0;">
+          <div style="font-weight:800;font-size:13.5px;">{{ cc.name }}</div>
+          <div style="font-size:11px;color:var(--text-muted);">{{ cc.code }} • {{ cc.player_count }} player(s) • {{ cc.total_wins }}W</div>
+        </div>
+        <div style="font-weight:900;font-size:14px;color:#92400e;">{{ cc.total_points }}</div>
+      </a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<div class="card" style="margin-bottom:20px;">
+  <form method="get" style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search player name or country code..."
+           style="flex:1;min-width:200px;padding:9px 12px;border:1px solid var(--border-strong);border-radius:8px;" />
+    <button type="submit" class="btn btn-primary btn-sm">Search</button>
+    {% if query %}<a href="{% url 'ludo:leaderboard' %}" class="btn btn-secondary btn-sm">Reset</a>{% endif %}
+  </form>
+
+  <div style="overflow-x:auto;">
+    <table style="width:100%;border-collapse:collapse;font-size:14px;">
+      <thead>
+        <tr style="border-bottom:2px solid var(--border-light);text-align:left;color:var(--text-muted);font-size:12px;text-transform:uppercase;">
+          <th style="padding:10px 8px;">Rank</th>
+          <th style="padding:10px 8px;">Player</th>
+          <th style="padding:10px 8px;">W / L</th>
+          <th style="padding:10px 8px;">Win Rate</th>
+          <th style="padding:10px 8px;">Gift Progress</th>
+          <th style="padding:10px 8px;text-align:right;">Score</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for lp in profiles %}
+          <tr style="border-bottom:1px solid var(--border-light);">
+            <td style="padding:10px 8px;font-weight:900;">
+              {% if forloop.counter == 1 %}🥇{% elif forloop.counter == 2 %}🥈{% elif forloop.counter == 3 %}🥉{% else %}#{{ forloop.counter }}{% endif %}
+            </td>
+            <td style="padding:10px 8px;">
+              <a href="{% url 'accounts:player_detail' lp.player.username %}" style="display:flex;align-items:center;gap:8px;font-weight:800;">
+                <span class="avatar avatar-sm" style="background:{{ lp.player.avatar_color }};">{{ lp.player.initials }}</span>
+                <span>{{ lp.player.username }}</span>
+                {% country_logo lp.player.country 'sm' True %}
+                <span class="tier-badge" style="background:{{ lp.rank_tier.bg }};color:{{ lp.rank_tier.color }};">{{ lp.rank_tier.name }}</span>
+                {% if lp.player.is_contact_verified %}<span style="color:#16a34a;font-size:12px;" title="Verified Email/Mobile">✓</span>{% endif %}
+              </a>
+            </td>
+            <td style="padding:10px 8px;">
+              <span style="color:#166534;font-weight:800;">{{ lp.wins }}W</span> /
+              <span style="color:#991b1b;font-weight:700;">{{ lp.losses }}L</span>
+            </td>
+            <td style="padding:10px 8px;">{{ lp.win_rate }}%</td>
+            <td style="padding:10px 8px;min-width:140px;">
+              <div class="gift-progress-track light" style="height:8px;margin:0 0 3px;">
+                <div class="gift-progress-fill" style="width:{{ lp.gift_progress_pct }}%;"></div>
+              </div>
+              <div style="font-size:11px;color:var(--text-muted);">{{ lp.gift_progress_pct }}%</div>
+            </td>
+            <td style="padding:10px 8px;text-align:right;font-weight:900;font-size:16px;color:#92400e;">{{ lp.points }} pts</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" style="padding:24px;text-align:center;color:var(--text-muted);">No players found yet. Play online Ludo to claim #1!</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if recent_claims %}
+<div class="card">
+  <h2 class="card-title">🎁 Verified Organization Gift Winners</h2>
+  {% for c in recent_claims %}
+    <div class="player-row" style="justify-content:space-between;">
+      <div>
+        <strong>{{ c.player.username }}</strong>
+        <span style="font-size:12px;color:var(--text-muted);margin-left:8px;">{{ c.created_at|date:"M d, Y" }}</span>
+      </div>
+      <span class="score-pill win">{{ c.get_status_display }} • {{ c.points_spent }} pts</span>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

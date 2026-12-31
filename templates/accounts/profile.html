@@ -18,7 +18,16 @@
       </div>
     </div>
   </div>
-  <a href="{% url 'chess:play' %}" class="btn btn-primary">Play New Game</a>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+    {% if profile_player.is_contact_verified %}
+      <span style="background:#dcfce7;color:#166534;border:1px solid #86efac;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;">✓ Verified Account</span>
+    {% else %}
+      <a href="{% url 'accounts:verify_contact' %}" class="btn btn-secondary btn-sm">🛡 Verify Email / Mobile</a>
+    {% endif %}
+    <a href="{% url 'ludo:rewards' %}" class="btn btn-secondary btn-sm">🎁 Ludo Gift Progress</a>
+    <a href="{% url 'ludo:lobby' %}" class="btn btn-primary btn-sm">🎲 Play Ludo</a>
+    <a href="{% url 'chess:play' %}" class="btn btn-secondary btn-sm">♟ Play Chess</a>
+  </div>
 </div>
 
 <div class="stats-grid">

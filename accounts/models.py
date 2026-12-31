@@ -40,6 +40,10 @@ class Player(AbstractUser):
     avatar_color = models.CharField(max_length=7, default="#81b64c")
     bio = models.CharField(max_length=160, blank=True, default="")
     last_seen = models.DateTimeField(default=timezone.now)
+    email_verified = models.BooleanField(default=False)
+    phone_verified = models.BooleanField(default=False)
+    email_verified_at = models.DateTimeField(null=True, blank=True)
+    phone_verified_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["-rating", "-wins", "username"]
@@ -87,6 +91,21 @@ class Player(AbstractUser):
     def is_online(self) -> bool:
         return (timezone.now() - self.last_seen).total_seconds() < 300
 
+    @property
+    def is_contact_verified(self) -> bool:
+        return bool(self.email_verified or self.phone_verified)
+
+    def mark_channel_verified(self, channel: str):
+        now = timezone.now()
+        if channel == "email" and self.email:
+            self.email_verified = True
+            self.email_verified_at = now
+            self.save(update_fields=["email_verified", "email_verified_at"])
+        elif channel == "phone" and self.phone_number:
+            self.phone_verified = True
+            self.phone_verified_at = now
+            self.save(update_fields=["phone_verified", "phone_verified_at"])
+
     def record_result(self, outcome: str, new_rating: int):
         """outcome is 'win', 'loss', or 'draw'."""
         self.rating = max(100, int(new_rating))
@@ -121,3 +140,71 @@ class Player(AbstractUser):
 
     def __str__(self):
         return f"{self.username} ({self.country}, {self.rating})"
+
+
+class VerificationOTP(models.Model):
+    """Short-lived, HMAC-hashed 6-digit OTP for Email or Mobile verification."""
+
+    CHANNEL_CHOICES = [
+        ("email", "Email Address"),
+        ("phone", "Mobile Number"),
+    ]
+
+    player = models.ForeignKey(Player, on_delete=models.CASCADE, related_name="verification_otps")
+    channel = models.CharField(max_length=10, choices=CHANNEL_CHOICES)
+    destination = models.CharField(max_length=254)
+    code_hash = models.CharField(max_length=64)
+    salt = models.CharField(max_length=32)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    consumed = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["player", "channel", "consumed"]),
+        ]
+
+    @property
+    def is_expired(self) -> bool:
+        return timezone.now() >= self.expires_at
+
+    def __str__(self):
+        return f"OTP({self.player.username}, {self.channel}, consumed={self.consumed})"
+
+
+class SecurityAuditLog(models.Model):
+    """Immutable security activity log for accounts & organization reward audits."""
+
+    EVENT_CHOICES = [
+        ("signup", "Account Created"),
+        ("login_success", "Login Success"),
+        ("login_failed", "Login Failed"),
+        ("login_locked", "Account Temporarily Locked"),
+        ("logout", "Logged Out"),
+        ("otp_sent", "Verification Code Sent"),
+        ("otp_verified", "Contact Verified"),
+        ("otp_failed", "Verification Code Failed"),
+        ("gift_claim", "Organization Gift Claimed"),
+    ]
+
+    player = models.ForeignKey(
+        Player,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="security_logs",
+    )
+    identifier = models.CharField(max_length=254, blank=True, default="")
+    event = models.CharField(max_length=32, choices=EVENT_CHOICES, db_index=True)
+    ip_address = models.CharField(max_length=64, blank=True, default="")
+    details = models.CharField(max_length=255, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        who = self.player.username if self.player else (self.identifier or "unknown")
+        return f"[{self.event}] {who} ({self.ip_address})"

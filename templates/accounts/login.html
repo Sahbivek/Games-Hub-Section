@@ -1,16 +1,21 @@
 {% extends "base.html" %}
-{% block title %}Log In — ChessArena{% endblock %}
+{% block title %}Secure Log In — Ludo &amp; Chess Arena{% endblock %}
 
 {% block content %}
 <div class="auth-wrap">
   <div class="auth-card">
     <div class="auth-header">
-      <svg width="42" height="42" viewBox="0 0 32 32" fill="none" style="margin:0 auto;">
-        <path d="M16 3a4.5 4.5 0 0 0-2.6 8.17c-1.8 1.28-2.9 3.2-2.9 5.33 0 1.4.45 2.7 1.23 3.74L9 26h14l-2.73-5.76A6.1 6.1 0 0 0 21.5 16.5c0-2.13-1.1-4.05-2.9-5.33A4.5 4.5 0 0 0 16 3Z" fill="#3b6e4c"/>
-        <rect x="7" y="25.5" width="18" height="3.5" rx="1.5" fill="#242321"/>
-      </svg>
-      <h1>Log In to Play</h1>
-      <p>Connect using your <strong>Email</strong> or <strong>Mobile Number</strong></p>
+      <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#294e35,#3b6e4c);display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;margin:0 auto 10px;">
+        🔐
+      </div>
+      <h1>Secure Sign In</h1>
+      <p>Play <strong>Online Ludo</strong> &amp; <strong>Chess</strong> using your verified <strong>Email</strong> or <strong>Mobile Number</strong></p>
+    </div>
+
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;">
+      <span style="font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:#eef5f0;color:#294e35;border:1px solid #bdd6c5;">🛡 Brute-Force Lockout</span>
+      <span style="font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:#eef5f0;color:#294e35;border:1px solid #bdd6c5;">✉ Standard Email Verified</span>
+      <span style="font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:#eef5f0;color:#294e35;border:1px solid #bdd6c5;">🏆 1,000-Pt Org Gift Protected</span>
     </div>
 
     <form method="post" novalidate>
@@ -26,9 +31,9 @@
       {% endif %}
 
       <div class="form-group">
-        <label for="{{ form.identifier.id_for_label }}">Email or Mobile Number</label>
+        <label for="{{ form.identifier.id_for_label }}">Standard Email or Mobile Number</label>
         {{ form.identifier }}
-        <div class="form-hint">e.g. you@example.com or +9779800000001 or username</div>
+        <div class="form-hint">Recommended format: <code>firstname.lastname@gmail.com</code> or <code>+9779800000001</code></div>
         {% for err in form.identifier.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
       </div>
 
@@ -39,20 +44,25 @@
       </div>
 
       <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top:8px;">
-        Log In &amp; Start Playing
+        🔒 Log In Securely &amp; Play
       </button>
     </form>
 
-    <div class="auth-divider">OR</div>
-    <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:8px;padding:11px;font-size:12px;color:#b0aea9;">
-      <strong style="color:#fff;">Quick Demo Accounts</strong> (password: <code>demo1234</code>):<br />
-      Email: <code>sagar@demo.local</code> (Nepal) or Mobile: <code>+919800000001</code> (India)
+    <div class="auth-divider">STANDARD EMAIL EXAMPLES</div>
+    <div style="background:var(--surface-alt);border:1px solid var(--border-light);border-radius:8px;padding:11px 13px;font-size:12px;color:var(--text-body);line-height:1.6;">
+      <strong style="color:var(--text-dark);">Use a proper, trusted email address:</strong><br />
+      {% for ex in email_examples %}
+        <code>{{ ex }}</code>{% if not forloop.last %} &nbsp; {% endif %}
+      {% endfor %}
+      <div style="margin-top:6px;color:var(--text-muted);font-size:11px;">
+        Demo accounts (password <code>demo1234</code>): <code>sagar@demo.local</code> • Mobile: <code>+919800000001</code>
+      </div>
     </div>
 
     <div class="auth-footer">
-      New to ChessArena? <a href="{% url 'accounts:signup' %}">Create a free account</a>
-      <div style="margin-top:10px;font-size:11px;color:#8b8984;line-height:1.45;">
-        ChessArena is a free online chess game. We never ask for credit card or payment information to play.
+      New player? <a href="{% url 'accounts:signup' %}">Create a secure free account</a>
+      <div style="margin-top:10px;font-size:11px;color:var(--text-muted);line-height:1.45;">
+        5 failed attempts trigger a 15-minute lockout. Every online match is server-verified for fair Organization Gift scoring.
       </div>
     </div>
   </div>

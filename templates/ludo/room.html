@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Ludo Room #{{ game.code }} — Online Play{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/ludo.css' %}?v=deluxe-3" />{% endblock %}
+
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+    <a href="{% url 'ludo:lobby' %}" class="btn btn-secondary btn-sm">← Ludo Lobby</a>
+    <span class="room-code-box" id="roomCodeBox">#{{ game.code }}</span>
+    <button type="button" class="btn btn-secondary btn-sm" onclick="navigator.clipboard?.writeText('{{ game.code }}');this.textContent='Copied!';">Copy Code</button>
+    <span id="ludoWsBadge" style="font-size:12px;font-weight:800;color:#d97706;">○ Connecting...</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+    <div class="ludo-theme-bar">
+      <button type="button" class="ludo-theme-btn active" data-ludo-theme="walnut"><span class="theme-dot-mini" style="background:#8a5e3c;"></span>Walnut</button>
+      <button type="button" class="ludo-theme-btn" data-ludo-theme="emerald"><span class="theme-dot-mini" style="background:#10b981;"></span>Emerald</button>
+      <button type="button" class="ludo-theme-btn" data-ludo-theme="sapphire"><span class="theme-dot-mini" style="background:#3b82f6;"></span>Sapphire</button>
+      <button type="button" class="ludo-theme-btn" data-ludo-theme="maharaja"><span class="theme-dot-mini" style="background:#d97706;"></span>Maharaja</button>
+    </div>
+    <button type="button" id="ludoMuteBtn" class="btn btn-secondary btn-sm">Sound: On</button>
+    {% if can_join %}
+      <form method="post" action="{% url 'ludo:join_room' %}">
+        {% csrf_token %}
+        <input type="hidden" name="code" value="{{ game.code }}" />
+        <button type="submit" class="btn btn-primary btn-sm">Join This Match Now</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="ludo-status-banner">
+  <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+    <span class="ludo-turn-dot" id="ludoTurnDot"></span>
+    <span id="ludoStatusText">Loading match...</span>
+  </div>
+  <span id="ludoTurnTimer" style="font-family:monospace;font-size:14px;color:var(--text-muted);white-space:nowrap;"></span>
+</div>
+
+<div class="ludo-room-grid">
+  <!-- Interactive SVG Ludo Board -->
+  <div class="ludo-board-shell">
+    <div class="ludo-board-wrap" id="ludoBoard"></div>
+  </div>
+
+  <!-- Right Control Sidebar -->
+  <div>
+    <div class="card" style="margin-bottom:14px;">
+      <div class="dice-panel">
+        <div class="ludo-dice disabled" id="ludoDice" role="button" aria-label="Roll Dice"></div>
+        <div style="flex:1;">
+          <button type="button" id="ludoRollBtn" class="btn btn-primary btn-block" style="margin-bottom:6px;" disabled>
+            🎲 Roll Dice
+          </button>
+          <div style="font-size:11px;color:var(--text-muted);">
+            🔒 Server-rolled cryptographic dice (anti-cheat verified).
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin:0 0 8px;font-size:13px;text-transform:uppercase;color:var(--text-muted);letter-spacing:0.05em;">
+        Players ({{ game.mode|upper }})
+      </h3>
+      <div id="ludoSeatsList"></div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;flex-wrap:wrap;">
+        <span style="font-size:12px;color:var(--text-muted);">Win: <strong>+100 pts</strong> • Loss: <strong>-40 pts</strong></span>
+        <button type="button" id="ludoForfeitBtn" class="btn btn-secondary btn-sm" style="display:none;color:#991b1b;">
+          Forfeit (-50 pts)
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 8px;font-size:13px;text-transform:uppercase;color:var(--text-muted);letter-spacing:0.05em;">
+        Secure Match Chat
+      </h3>
+      <div class="react-bar" style="margin-bottom:8px;">
+        <button type="button" class="react-btn" data-react="Good Luck!">Good Luck!</button>
+        <button type="button" class="react-btn" data-react="Nice Move!">Nice Move!</button>
+        <button type="button" class="react-btn" data-react="GG!">GG!</button>
+      </div>
+      <div class="ludo-chat-box" id="ludoChatBox"></div>
+      <form id="ludoChatForm" style="display:flex;gap:8px;">
+        <input type="text" id="ludoChatInput" maxlength="180" placeholder="Say hello or GG..."
+               style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid var(--border-strong);font-size:13px;" />
+        <button type="submit" class="btn btn-primary btn-sm">Send</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Match Finished Modal -->
+<div class="ludo-modal-backdrop" id="ludoWinnerModal">
+  <div class="ludo-modal">
+    <div style="font-size:48px;margin-bottom:6px;">🏆</div>
+    <h2 id="ludoWinnerHeadline" style="margin:0 0 12px;font-weight:900;">Match Complete!</h2>
+    <div id="ludoWinnerResults" style="margin-bottom:18px;text-align:left;"></div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <a href="{% url 'ludo:lobby' %}" class="btn btn-primary">Play Another Match</a>
+      <a href="{% url 'ludo:rewards' %}" class="btn btn-secondary">🎁 View Gift Progress</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ game_json|json_script:"ludo-initial-game-data" }}
+<script src="{% static 'js/ludo-sound.js' %}?v=deluxe-3"></script>
+<script src="{% static 'js/ludo-board.js' %}?v=deluxe-3"></script>
+<script>
+  window.LUDO_ROOM_CONFIG = {
+    roomCode: "{{ game.code|escapejs }}",
+    currentUserId: {{ request.user.id }},
+    initialGame: JSON.parse(document.getElementById("ludo-initial-game-data").textContent),
+  };
+</script>
+<script src="{% static 'js/ludo-ws.js' %}?v=deluxe-3"></script>
+{% endblock %}

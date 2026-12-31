@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Ludo Rules, Scoring &amp; High Security{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/ludo.css' %}?v=deluxe-2" />{% endblock %}
+
+{% block content %}
+<div style="max-width:860px;margin:0 auto;">
+  <div class="card" style="margin-bottom:18px;">
+    <h1 style="margin:0 0 8px;font-size:28px;font-weight:900;">📜 Ludo Rules, Scoring &amp; High Security</h1>
+    <p style="margin:0;color:var(--text-muted);">Fair, secure, real-time online Ludo designed for organization tournaments and prizes.</p>
+  </div>
+
+  <div class="grid-2" style="gap:18px;margin-bottom:18px;">
+    <div class="card">
+      <h2 class="card-title">🎲 Official Gameplay Rules</h2>
+      <ul style="font-size:14px;color:var(--text-body);line-height:1.75;padding-left:18px;margin:0;">
+        <li>Roll a <strong>6</strong> to bring any pawn out of your home yard onto your start square.</li>
+        <li>Earn an <strong>extra roll</strong> by rolling 6, capturing an opponent's pawn, or reaching the center goal.</li>
+        <li>Rolling <strong>three consecutive 6s</strong> forfeits your turn automatically.</li>
+        <li>Pawns standing on colored start squares or gold star squares (★) are <strong>safe</strong> from capture.</li>
+        <li>You must roll the <strong>exact number</strong> required to bring a pawn into the center finish triangle.</li>
+        <li>First player to bring all 4 pawns home wins the match!</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">🏆 Win Score &amp; Lose Points</h2>
+      <table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <tbody>
+          {% for row in scoring_rows %}
+            <tr style="border-bottom:1px solid var(--border-light);">
+              <td style="padding:7px 4px;color:var(--text-muted);">{{ row.mode }}</td>
+              <td style="padding:7px 4px;font-weight:700;">{{ row.rank }}</td>
+              <td style="padding:7px 4px;text-align:right;"><span class="score-pill {{ row.type }}">{{ row.delta }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p style="font-size:13px;color:var(--text-body);margin:12px 0 0;">
+        Reach <strong>{{ gift_target }} points</strong> (or finish #1 top scorer) with a verified Email/Mobile account to claim the <strong>{{ gift_title }}</strong>.
+      </p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title">🛡 High-Security Guarantees</h2>
+    <div class="grid-2" style="gap:14px;font-size:13px;color:var(--text-body);">
+      <div>
+        <strong>1. Standard Email &amp; Mobile Verification</strong>
+        <p style="margin:4px 0 0;">Every online player must sign in using a standard email format (e.g. <code>firstname.lastname@gmail.com</code> or <code>name@organization.org</code>) or mobile number. Temporary/disposable emails are blocked, and accounts verify via HMAC-hashed 6-digit OTP.</p>
+      </div>
+      <div>
+        <strong>2. Brute-Force &amp; Session Hardening</strong>
+        <p style="margin:4px 0 0;">5 failed logins trigger a 15-minute lockout per IP &amp; identifier. Passwords require strong validation and PBKDF2 hashing. All forms &amp; logout enforce CSRF protection.</p>
+      </div>
+      <div>
+        <strong>3. Server-Authoritative Anti-Cheat Engine</strong>
+        <p style="margin:4px 0 0;">Clients never roll dice or move pawns locally. Every roll uses Python's cryptographic <code>secrets.randbelow(6) + 1</code> inside atomic database transactions with strict turn ownership checks.</p>
+      </div>
+      <div>
+        <strong>4. Immutable Gift Audit Ledger</strong>
+        <p style="margin:4px 0 0;">Every point earned, deducted, or redeemed is logged permanently in the database ledger and tied to a security audit log so administrators can verify every 1,000-point gift claim fairly.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
