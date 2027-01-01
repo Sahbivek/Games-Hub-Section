@@ -73,8 +73,16 @@
         <button type="button" class="tc-btn" data-bot-time="600" style="padding:8px 4px;"><strong>10m</strong><span>Rapid</span></button>
       </div>
     </div>
-    <div class="moves-scroll">
-      <table class="moves-table"><tbody id="trainMoves"></tbody></table>
+    <div class="captured-panel" id="trainCapturedPanel">
+      <div class="captured-panel-head">Pieces Cut Out</div>
+      <div class="captured-group">
+        <div class="captured-group-title" id="trainYouCapTitle">You cut out</div>
+        <div class="captured-chips" id="trainYouCapList"><span class="captured-empty">No pieces cut out yet</span></div>
+      </div>
+      <div class="captured-group">
+        <div class="captured-group-title" id="trainBotCapTitle">Computer cut out</div>
+        <div class="captured-chips" id="trainBotCapList"><span class="captured-empty">No pieces cut out yet</span></div>
+      </div>
     </div>
   </aside>
 </div>
@@ -98,5 +106,5 @@
 <script src="{% static 'js/pieces.js' %}?v=premium-7"></script>
 <script src="{% static 'js/chess-lite.js' %}?v=premium-7"></script>
 <script src="{% static 'js/chess-board.js' %}?v=clean-3"></script>
-<script src="{% static 'js/train.js' %}?v=clean-3"></script>
+<script src="{% static 'js/train.js' %}?v=clean-4"></script>
 {% endblock %}

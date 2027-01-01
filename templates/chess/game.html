@@ -65,15 +65,23 @@
     </div>
 
     <div class="panel-tabs">
-      <button type="button" class="panel-tab active" data-tab="moves">Moves</button>
+      <button type="button" class="panel-tab active" data-tab="moves">Captured</button>
       <button type="button" class="panel-tab" data-tab="chat">Chat</button>
     </div>
 
     <div class="moves-pane active" id="movesPane">
       <div class="moves-scroll" id="movesScroll">
-        <table class="moves-table">
-          <tbody id="movesTableBody"></tbody>
-        </table>
+        <div class="captured-panel" id="gameCapturedPanel">
+          <div class="captured-panel-head">Pieces Cut Out</div>
+          <div class="captured-group">
+            <div class="captured-group-title" id="gameWhiteCapTitle">White cut out</div>
+            <div class="captured-chips" id="gameWhiteCapList"><span class="captured-empty">No pieces cut out yet</span></div>
+          </div>
+          <div class="captured-group">
+            <div class="captured-group-title" id="gameBlackCapTitle">Black cut out</div>
+            <div class="captured-chips" id="gameBlackCapList"><span class="captured-empty">No pieces cut out yet</span></div>
+          </div>
+        </div>
       </div>
       <div class="review-controls">
         <button type="button" class="icon-btn" id="navFirst" title="First move">|&lt;</button>
@@ -151,5 +159,5 @@
 <script src="{% static 'js/pieces.js' %}?v=premium-7"></script>
 <script src="{% static 'js/chess-lite.js' %}?v=premium-7"></script>
 <script src="{% static 'js/chess-board.js' %}?v=clean-3"></script>
-<script src="{% static 'js/game-ws.js' %}?v=clean-3"></script>
+<script src="{% static 'js/game-ws.js' %}?v=clean-4"></script>
 {% endblock %}

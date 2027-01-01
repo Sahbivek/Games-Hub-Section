@@ -151,17 +151,33 @@
     targetEl.innerHTML = html;
   }
 
-  function renderMoves() {
-    let html = "";
-    for (let i = 0; i < moves.length; i += 2) {
-      html += `<tr><td class="move-num">${Math.floor(i / 2) + 1}.</td><td class="move-cell">${moves[i] || ""}</td><td class="move-cell">${moves[i + 1] || ""}</td></tr>`;
+  const youCapListEl = document.getElementById("trainYouCapList");
+  const botCapListEl = document.getElementById("trainBotCapList");
+  const PIECE_NAMES = { p: "Pawn", n: "Knight", b: "Bishop", r: "Rook", q: "Queen" };
+
+  function renderCapturedPanel(listEl, list, adv) {
+    if (!listEl) return;
+    let nextHtml = "";
+    if (!list || list.length === 0) {
+      nextHtml = `<span class="captured-empty">No pieces cut out yet</span>`;
+    } else {
+      nextHtml = list.map((ch) => {
+        const name = PIECE_NAMES[ch.toLowerCase()] || "Piece";
+        return `<span class="captured-chip">${window.CHESS_PIECES.fromFenChar(ch)}<span>${name}</span></span>`;
+      }).join("");
+      if (adv > 0) nextHtml += `<span class="mat-adv">+${adv}</span>`;
     }
-    const nextHtml = html || `<tr><td colspan="3" style="text-align:center;color:#8b8984;padding:16px;">Make your first move!</td></tr>`;
-    if (movesEl.innerHTML !== nextHtml) {
-      movesEl.innerHTML = nextHtml;
-      if (movesEl.parentElement && movesEl.parentElement.parentElement) {
-        movesEl.parentElement.parentElement.scrollTop = movesEl.parentElement.parentElement.scrollHeight;
-      }
+    if (listEl.innerHTML !== nextHtml) listEl.innerHTML = nextHtml;
+  }
+
+  function renderMoves() {
+    const cap = computeCaptures();
+    if (playerColor === "w") {
+      renderCapturedPanel(youCapListEl, cap.byWhite, cap.whiteAdv);
+      renderCapturedPanel(botCapListEl, cap.byBlack, cap.blackAdv);
+    } else {
+      renderCapturedPanel(youCapListEl, cap.byBlack, cap.blackAdv);
+      renderCapturedPanel(botCapListEl, cap.byWhite, cap.whiteAdv);
     }
   }
 

@@ -198,35 +198,28 @@
     }, 100);
   }
 
+  const PIECE_NAMES = { p: "Pawn", n: "Knight", b: "Bishop", r: "Rook", q: "Queen" };
+
+  function renderCapturedGroup(listEl, list, adv) {
+    if (!listEl) return;
+    let nextHtml = "";
+    if (!list || list.length === 0) {
+      nextHtml = `<span class="captured-empty">No pieces cut out yet</span>`;
+    } else {
+      nextHtml = list.map((ch) => {
+        const name = PIECE_NAMES[ch.toLowerCase()] || "Piece";
+        return `<span class="captured-chip">${window.CHESS_PIECES.fromFenChar(ch)}<span>${name}</span></span>`;
+      }).join("");
+      if (adv > 0) nextHtml += `<span class="mat-adv">+${adv}</span>`;
+    }
+    if (listEl.innerHTML !== nextHtml) listEl.innerHTML = nextHtml;
+  }
+
   function renderMoves() {
     if (!state) return;
-    const moves = state.moves_san || [];
-    let html = "";
-    for (let i = 0; i < moves.length; i += 2) {
-      const num = Math.floor(i / 2) + 1;
-      const wIdx = i + 1;
-      const bIdx = i + 2;
-      const activeW = (viewPly === wIdx || (viewPly === null && wIdx === moves.length)) ? "current" : "";
-      const activeB = (viewPly === bIdx || (viewPly === null && bIdx === moves.length)) ? "current" : "";
-      html += `<tr>
-        <td class="move-num">${num}.</td>
-        <td class="move-cell ${activeW}" data-ply="${wIdx}">${escapeHtml(moves[i] || "")}</td>
-        <td class="move-cell ${activeB}" data-ply="${bIdx}">${escapeHtml(moves[i + 1] || "")}</td>
-      </tr>`;
-    }
-    els.movesTable.innerHTML = html || `<tr><td colspan="3" style="text-align:center;color:#8b8984;padding:18px;">No moves yet — make the first move!</td></tr>`;
-    els.movesTable.querySelectorAll("[data-ply]").forEach((td) => {
-      td.addEventListener("click", () => {
-        const p = parseInt(td.dataset.ply, 10);
-        if (p === moves.length) viewPly = null;
-        else viewPly = p;
-        syncBoardFromState();
-        renderMoves();
-      });
-    });
-    if (viewPly === null && els.movesScroll) {
-      els.movesScroll.scrollTop = els.movesScroll.scrollHeight;
-    }
+    const cap = state.captured || {};
+    renderCapturedGroup(document.getElementById("gameWhiteCapList"), cap.captured_by_white, cap.white_adv);
+    renderCapturedGroup(document.getElementById("gameBlackCapList"), cap.captured_by_black, cap.black_adv);
   }
 
   function renderChat(messages) {

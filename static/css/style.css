@@ -1752,3 +1752,60 @@ select option { background: #ffffff; color: var(--charcoal); }
 .card-title {
   letter-spacing: -0.01em;
 }
+
+/* ---------- CAPTURED PIECES PANEL (replaces algebraic move list) ---------- */
+.captured-panel {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+.captured-panel-head {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.captured-group {
+  background: var(--surface-alt);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.captured-group-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin-bottom: 8px;
+}
+.captured-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+}
+.captured-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px 3px 5px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-dark);
+  box-shadow: 0 1px 2px rgba(36, 35, 33, 0.04);
+}
+.captured-chip svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+.captured-empty {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
