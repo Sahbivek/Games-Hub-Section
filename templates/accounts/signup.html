@@ -1,18 +1,18 @@
 {% extends "base.html" %}
-{% block title %}Create Secure Account — {% if IS_LUDO_SITE %}Ludo Nepal{% else %}ChessArena{% endif %}{% endblock %}
+{% block title %}Sign Up — {% if IS_LUDO_SITE %}Ludo Nepal{% else %}ChessArena{% endif %}{% endblock %}
 
 {% block content %}
 <div class="auth-wrap">
   <div class="auth-card">
     <div class="auth-header">
-      <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#294e35,#3b6e4c);display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;margin:0 auto 10px;">
-        🛡
+      <div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#294e35,#3b6e4c);display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;margin:0 auto 10px;">
+        ♟
       </div>
-      <h1>Create Secure Account</h1>
+      <h1>Create Account</h1>
       {% if IS_LUDO_SITE %}
-      <p>Register with a <strong>standard Email</strong> or <strong>Mobile Number</strong> to compete for the <strong>1,000-Point Organization Gift</strong>!</p>
+      <p>Sign up free to play Ludo online and collect points.</p>
       {% else %}
-      <p>Register with a <strong>standard Email</strong> or <strong>Mobile Number</strong> to play <strong>ChessArena</strong> online and represent your country!</p>
+      <p>Sign up free to play Chess online and track your games.</p>
       {% endif %}
     </div>
 
@@ -29,13 +29,13 @@
       {% endif %}
 
       <div class="form-group">
-        <label for="{{ form.username.id_for_label }}">Player Username *</label>
+        <label for="{{ form.username.id_for_label }}">Username *</label>
         {{ form.username }}
         {% for err in form.username.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
       </div>
 
       <div class="form-group">
-        <label for="{{ form.country.id_for_label }}">Your Country * (flag shown on board &amp; leaderboard)</label>
+        <label for="{{ form.country.id_for_label }}">Country *</label>
         <div style="display:flex;align-items:center;gap:10px;">
           <span id="signupFlagPreview" class="flag-wrap flag-lg">
             <img id="signupFlagImg" src="https://flagcdn.com/24x18/us.png" alt="US" width="28" height="21" />
@@ -46,38 +46,36 @@
       </div>
 
       <div class="form-group">
-        <label for="{{ form.email.id_for_label }}">Standard Email Address</label>
+        <label for="{{ form.email.id_for_label }}">Email</label>
         {{ form.email }}
-        <div class="form-hint">
-          Best format: <code>firstname.lastname@gmail.com</code> or <code>name@organization.org</code> (no temporary/disposable emails).
-        </div>
+        <div class="form-hint">Add your email, phone number, or both.</div>
         {% for err in form.email.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
       </div>
 
       <div class="form-group">
-        <label for="{{ form.phone_number.id_for_label }}">Mobile Number</label>
+        <label for="{{ form.phone_number.id_for_label }}">Phone Number</label>
         {{ form.phone_number }}
-        <div class="form-hint">Include country code, e.g. <code>+9779800000000</code>. Provide Email, Mobile, or both.</div>
+        <div class="form-hint">Include country code, e.g. <code>+9779800000000</code>.</div>
         {% for err in form.phone_number.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
       </div>
 
       <div class="grid-2" style="gap:10px;">
         <div class="form-group">
-          <label for="{{ form.password1.id_for_label }}">Strong Password *</label>
+          <label for="{{ form.password1.id_for_label }}">Password *</label>
           {{ form.password1 }}
           {% for err in form.password1.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
         </div>
         <div class="form-group">
-          <label for="{{ form.password2.id_for_label }}">Confirm *</label>
+          <label for="{{ form.password2.id_for_label }}">Confirm Password *</label>
           {{ form.password2 }}
           {% for err in form.password2.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
         </div>
       </div>
 
       <div style="margin-bottom:14px;">
-        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:4px;color:var(--text-muted);">
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;margin-bottom:4px;color:var(--text-muted);">
           <span>Password Strength</span>
-          <span id="pwStrengthLabel">Enter password (min 8 chars)</span>
+          <span id="pwStrengthLabel">At least 8 characters</span>
         </div>
         <div style="height:6px;background:var(--surface-muted);border-radius:999px;overflow:hidden;">
           <div id="pwStrengthBar" style="height:100%;width:0%;background:#b83a3a;transition:width 0.2s,background 0.2s;"></div>
@@ -85,15 +83,12 @@
       </div>
 
       <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top:8px;">
-        🛡 Create Account &amp; Verify
+        Create Account
       </button>
     </form>
 
     <div class="auth-footer">
       Already have an account? <a href="{% url 'accounts:login' %}">Log In</a>
-      <div style="margin-top:10px;font-size:11px;color:var(--text-muted);line-height:1.45;">
-        After signup you'll verify your email or mobile with a 6-digit OTP. Passwords are stored using Django PBKDF2 hashing.
-      </div>
     </div>
   </div>
 </div>
@@ -125,7 +120,7 @@
       if (/[^A-Za-z0-9]/.test(v)) score += 20;
       bar.style.width = score + '%';
       if (score < 40) { bar.style.background = '#b83a3a'; lbl.textContent = 'Weak'; }
-      else if (score < 70) { bar.style.background = '#d9822b'; lbl.textContent = 'Fair'; }
+      else if (score < 70) { bar.style.background = '#d9822b'; lbl.textContent = 'Good'; }
       else if (score < 90) { bar.style.background = '#3b6e4c'; lbl.textContent = 'Strong'; }
       else { bar.style.background = '#1d6b3b'; lbl.textContent = 'Very Strong'; }
     });

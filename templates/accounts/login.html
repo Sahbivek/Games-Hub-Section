@@ -1,28 +1,18 @@
 {% extends "base.html" %}
-{% block title %}Secure Log In — {% if IS_LUDO_SITE %}Ludo Nepal{% else %}ChessArena{% endif %}{% endblock %}
+{% block title %}Log In — {% if IS_LUDO_SITE %}Ludo Nepal{% else %}ChessArena{% endif %}{% endblock %}
 
 {% block content %}
 <div class="auth-wrap">
   <div class="auth-card">
     <div class="auth-header">
-      <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#294e35,#3b6e4c);display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;margin:0 auto 10px;">
-        🔐
+      <div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#294e35,#3b6e4c);display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;margin:0 auto 10px;">
+        ♟
       </div>
-      <h1>Secure Sign In</h1>
+      <h1>Log In</h1>
       {% if IS_LUDO_SITE %}
-      <p>Play <strong>Online Ludo</strong> using your verified <strong>Email</strong> or <strong>Mobile Number</strong></p>
+      <p>Sign in with your email, phone, or username to play Ludo online.</p>
       {% else %}
-      <p>Play <strong>ChessArena Online</strong> using your verified <strong>Email</strong> or <strong>Mobile Number</strong></p>
-      {% endif %}
-    </div>
-
-    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;">
-      <span style="font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:#eef5f0;color:#294e35;border:1px solid #bdd6c5;">🛡 Brute-Force Lockout</span>
-      <span style="font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:#eef5f0;color:#294e35;border:1px solid #bdd6c5;">✉ Standard Email Verified</span>
-      {% if IS_LUDO_SITE %}
-      <span style="font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:#eef5f0;color:#294e35;border:1px solid #bdd6c5;">🏆 1,000-Pt Org Gift Protected</span>
-      {% else %}
-      <span style="font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:#eef5f0;color:#294e35;border:1px solid #bdd6c5;">♟ Real-Time ELO Protected</span>
+      <p>Sign in with your email, phone, or username to play Chess online.</p>
       {% endif %}
     </div>
 
@@ -39,9 +29,9 @@
       {% endif %}
 
       <div class="form-group">
-        <label for="{{ form.identifier.id_for_label }}">Standard Email or Mobile Number</label>
+        <label for="{{ form.identifier.id_for_label }}">Email, Phone, or Username</label>
         {{ form.identifier }}
-        <div class="form-hint">Recommended format: <code>firstname.lastname@gmail.com</code> or <code>+9779800000001</code></div>
+        <div class="form-hint">For example: <code>name@gmail.com</code> or <code>+9779800000001</code></div>
         {% for err in form.identifier.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
       </div>
 
@@ -52,30 +42,18 @@
       </div>
 
       <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top:8px;">
-        🔒 Log In Securely &amp; Play
+        Log In
       </button>
     </form>
 
-    <div class="auth-divider">STANDARD EMAIL EXAMPLES</div>
-    <div style="background:var(--surface-alt);border:1px solid var(--border-light);border-radius:8px;padding:11px 13px;font-size:12px;color:var(--text-body);line-height:1.6;">
-      <strong style="color:var(--text-dark);">Use a proper, trusted email address:</strong><br />
-      {% for ex in email_examples %}
-        <code>{{ ex }}</code>{% if not forloop.last %} &nbsp; {% endif %}
-      {% endfor %}
-      <div style="margin-top:6px;color:var(--text-muted);font-size:11px;">
-        Demo accounts (password <code>demo1234</code>): <code>sagar@demo.local</code> • Mobile: <code>+919800000001</code>
-      </div>
+    <div class="auth-divider">TRY A DEMO ACCOUNT</div>
+    <div style="background:var(--surface-alt);border:1px solid var(--border-light);border-radius:10px;padding:11px 13px;font-size:12.5px;color:var(--text-body);line-height:1.6;">
+      Email: <code>sagar@demo.local</code> &nbsp;·&nbsp; Phone: <code>+919800000001</code><br />
+      Password: <code>demo1234</code>
     </div>
 
     <div class="auth-footer">
-      New player? <a href="{% url 'accounts:signup' %}">Create a secure free account</a>
-      <div style="margin-top:10px;font-size:11px;color:var(--text-muted);line-height:1.45;">
-        {% if IS_LUDO_SITE %}
-          5 failed attempts trigger a 15-minute lockout. Every online match is server-verified for fair Organization Gift scoring.
-        {% else %}
-          5 failed attempts trigger a 15-minute lockout. ChessArena is free and never asks for credit card or payment details.
-        {% endif %}
-      </div>
+      New here? <a href="{% url 'accounts:signup' %}">Create a free account</a>
     </div>
   </div>
 </div>

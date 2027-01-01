@@ -1,11 +1,14 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Train vs Computer — ChessArena{% endblock %}
+{% block title %}Play Computer — ChessArena{% endblock %}
 
 {% block content %}
 <div class="section-header">
-  <h1>Train vs Computer</h1>
-  <span class="badge badge-win">Instant Offline Play</span>
+  <div>
+    <h1>Play Computer</h1>
+    <p style="margin:4px 0 0;color:var(--text-muted);font-size:14px;">Practice anytime — no account needed.</p>
+  </div>
+  <span class="badge badge-win">Free Practice</span>
 </div>
 
 <div class="game-layout">
@@ -44,25 +47,25 @@
 
   <aside class="side-panel" style="min-height:460px;">
     <div class="panel-header">
-      <h3>Bot Settings</h3>
+      <h3>Settings</h3>
       <div style="display:flex;gap:6px;">
         <button type="button" id="trainFlipBtn" class="icon-btn" style="padding:5px 9px;">⇅ Flip</button>
-        <button type="button" id="trainRestartBtn" class="btn btn-primary btn-sm">New</button>
+        <button type="button" id="trainRestartBtn" class="btn btn-primary btn-sm">New Game</button>
       </div>
     </div>
     <div style="padding:14px;border-bottom:1px solid #e6e3dc;">
-      <div style="font-size:11.5px;font-weight:800;color:var(--text-muted);margin-bottom:7px;letter-spacing:0.04em;">DIFFICULTY</div>
+      <div style="font-size:11.5px;font-weight:800;color:var(--text-muted);margin-bottom:7px;letter-spacing:0.04em;">LEVEL</div>
       <div class="tc-grid" style="margin-bottom:12px;">
-        <button type="button" class="tc-btn" data-bot-level="0"><strong>Easy</strong><span>Random</span></button>
-        <button type="button" class="tc-btn selected" data-bot-level="1"><strong>Medium</strong><span>Tactical</span></button>
-        <button type="button" class="tc-btn" data-bot-level="2"><strong>Hard</strong><span>Deep</span></button>
+        <button type="button" class="tc-btn" data-bot-level="0"><strong>Easy</strong><span>Relaxed</span></button>
+        <button type="button" class="tc-btn selected" data-bot-level="1"><strong>Medium</strong><span>Balanced</span></button>
+        <button type="button" class="tc-btn" data-bot-level="2"><strong>Hard</strong><span>Strong</span></button>
       </div>
-      <div style="font-size:11.5px;font-weight:800;color:var(--text-muted);margin-bottom:7px;letter-spacing:0.04em;">PLAY AS</div>
+      <div style="font-size:11.5px;font-weight:800;color:var(--text-muted);margin-bottom:7px;letter-spacing:0.04em;">YOUR COLOR</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
-        <button type="button" class="tc-btn selected" data-bot-color="w"><strong>♔ White</strong><span>Move First</span></button>
-        <button type="button" class="tc-btn" data-bot-color="b"><strong>♚ Black</strong><span>Respond</span></button>
+        <button type="button" class="tc-btn selected" data-bot-color="w"><strong>♔ White</strong><span>First Move</span></button>
+        <button type="button" class="tc-btn" data-bot-color="b"><strong>♚ Black</strong><span>Second Move</span></button>
       </div>
-      <div style="font-size:11.5px;font-weight:800;color:var(--text-muted);margin-bottom:7px;letter-spacing:0.04em;">GAME TIMER</div>
+      <div style="font-size:11.5px;font-weight:800;color:var(--text-muted);margin-bottom:7px;letter-spacing:0.04em;">TIMER</div>
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
         <button type="button" class="tc-btn selected" data-bot-time="0" style="padding:8px 4px;"><strong>∞</strong><span>None</span></button>
         <button type="button" class="tc-btn" data-bot-time="180" style="padding:8px 4px;"><strong>3m</strong><span>Blitz</span></button>
@@ -94,6 +97,6 @@
 {% block extra_js %}
 <script src="{% static 'js/pieces.js' %}?v=premium-7"></script>
 <script src="{% static 'js/chess-lite.js' %}?v=premium-7"></script>
-<script src="{% static 'js/chess-board.js' %}?v=premium-8"></script>
-<script src="{% static 'js/train.js' %}?v=premium-8"></script>
+<script src="{% static 'js/chess-board.js' %}?v=clean-3"></script>
+<script src="{% static 'js/train.js' %}?v=clean-3"></script>
 {% endblock %}

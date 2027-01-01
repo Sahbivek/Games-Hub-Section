@@ -9,12 +9,12 @@
         🛡
       </div>
       <div style="flex:1;min-width:200px;">
-        <h1 style="margin:0;font-size:24px;font-weight:900;">Account Security &amp; Verification</h1>
+        <h1 style="margin:0;font-size:24px;font-weight:800;color:var(--text-dark);">Verify Your Email or Phone</h1>
         <p style="margin:4px 0 0;color:var(--text-muted);font-size:14px;">
           {% if IS_LUDO_SITE %}
-            Verify your standard <strong>Email</strong> or <strong>Mobile Number</strong> with a 6-digit OTP to secure your account and unlock <strong>1,000-Point Organization Gift</strong> claims.
+            Enter a 6-digit code to confirm your account and claim your 1,000-point gift.
           {% else %}
-            Verify your standard <strong>Email</strong> or <strong>Mobile Number</strong> with a 6-digit OTP to keep your <strong>ChessArena</strong> account secure.
+            Enter a 6-digit code to confirm your email or phone number.
           {% endif %}
         </p>
       </div>
@@ -107,11 +107,11 @@
 
     <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;">
       {% if IS_LUDO_SITE %}
-        <a href="{% url 'ludo:lobby' %}" class="btn btn-primary">Go to Online Ludo Arena →</a>
+        <a href="{% url 'ludo:lobby' %}" class="btn btn-primary">Go to Ludo Lobby →</a>
       {% else %}
-        <a href="{% url 'chess:play' %}" class="btn btn-primary">Go to ChessArena Lobby →</a>
+        <a href="{% url 'chess:play' %}" class="btn btn-primary">Go to Play →</a>
       {% endif %}
-      <a href="{% url 'accounts:profile' %}" class="btn btn-secondary">Back to Profile</a>
+      <a href="{% url 'accounts:profile' %}" class="btn btn-outline">Back to Profile</a>
     </div>
   </div>
 

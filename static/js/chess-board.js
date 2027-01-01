@@ -139,19 +139,49 @@ window.ChessBoardUI = class ChessBoardUI {
     this.selectedSq = null;
     this.hoverSq = null;
 
-    // Avoid wiping and rebuilding all 32 piece SVGs when only turn/legalMoves/status changed (prevents blinking!)
-    if (this._renderedFen === this.fen && this._renderedOrientation === this.orientation && this.boardEl.children.length === 64) {
+    // Update board IN PLACE whenever the grid already exists and orientation hasn't changed
+    // so untouched squares, pieces, and check highlights NEVER blink or flash.
+    if (this._renderedOrientation === this.orientation && this.boardEl.children.length === 64) {
       const boardMap = this.parseFenBoard(this.fen);
+      this._renderedFen = this.fen;
       this.boardEl.querySelectorAll(".sq").forEach((sqEl) => {
         const sq = sqEl.dataset.sq;
         sqEl.classList.toggle("last-move", !!(this.lastMove && (this.lastMove.from === sq || this.lastMove.to === sq)));
         sqEl.classList.toggle("in-check", this.checkSquare === sq);
-        const pEl = sqEl.querySelector(".piece-el");
-        if (pEl) {
-          pEl.classList.toggle("movable", this._canPickPiece(boardMap[sq]));
+
+        const nextChar = boardMap[sq] || null;
+        const prevEl = sqEl.querySelector(".piece-el");
+        const prevChar = prevEl ? (prevEl.dataset.piece || null) : null;
+
+        if (prevChar !== nextChar) {
+          if (prevEl) prevEl.remove();
+          if (nextChar) {
+            const pEl = document.createElement("div");
+            pEl.className = "piece-el" + (this._canPickPiece(nextChar) ? " movable" : "");
+            pEl.dataset.piece = nextChar;
+            pEl.innerHTML = window.CHESS_PIECES.fromFenChar(nextChar);
+            const pInfo = window.CHESS_PIECES.getInfo ? window.CHESS_PIECES.getInfo(nextChar) : null;
+            if (pInfo) {
+              const pColor = nextChar === nextChar.toUpperCase() ? "White" : "Black";
+              pEl.title = `${pColor} ${pInfo.name} (${pInfo.points}) — ${pInfo.direction}`;
+            }
+            sqEl.appendChild(pEl);
+            if (this._canPickPiece(nextChar)) {
+              pEl.addEventListener("pointerdown", (e) => this._startDrag(e, sq, nextChar, pEl));
+            }
+          }
+        } else if (prevEl) {
+          prevEl.classList.toggle("movable", this._canPickPiece(nextChar));
         }
       });
       this._refreshSelectionOverlay(boardMap);
+
+      const nextLastKey = this.lastMove ? `${this.lastMove.from}-${this.lastMove.to}` : null;
+      if (animate && fenChanged && this.lastMove && nextLastKey !== prevLastKey && nextLastKey !== this.lastAnimatedKey) {
+        this.lastAnimatedKey = nextLastKey;
+        const hadCapture = !!(prevBoardMap[this.lastMove.to]);
+        this._animateMove(this.lastMove.from, this.lastMove.to, hadCapture);
+      }
       return;
     }
 
@@ -417,6 +447,7 @@ window.ChessBoardUI = class ChessBoardUI {
         if (pieceChar) {
           const pEl = document.createElement("div");
           pEl.className = "piece-el" + (this._canPickPiece(pieceChar) ? " movable" : "");
+          pEl.dataset.piece = pieceChar;
           pEl.innerHTML = window.CHESS_PIECES.fromFenChar(pieceChar);
           const pInfo = window.CHESS_PIECES.getInfo ? window.CHESS_PIECES.getInfo(pieceChar) : null;
           if (pInfo) {

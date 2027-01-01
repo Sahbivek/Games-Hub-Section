@@ -4,34 +4,37 @@
 
 {% block content %}
 <div class="section-header">
-  <h1>Play Chess Online</h1>
-  <div style="font-size:13px;color:#b0aea9;font-weight:700;">
-    <span class="online-dot"></span> {{ ONLINE_PLAYERS_COUNT }} online • Real-time WebSocket mode
+  <div>
+    <h1>Play Online</h1>
+    <p style="margin:4px 0 0;color:var(--text-muted);font-size:14px;">Pick a game speed and play against someone online.</p>
+  </div>
+  <div class="status-pill-clean">
+    <span class="online-dot"></span> {{ ONLINE_PLAYERS_COUNT }} online now
   </div>
 </div>
 
 {% if not request.user.is_authenticated %}
-  <div class="card" style="border-color:var(--green);margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;">
+  <div class="card" style="border-color:var(--green-border);background:var(--green-tint);margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;">
     <div>
-      <h3 style="margin:0 0 4px;">Log in with Email or Mobile Number to play online</h3>
-      <p style="margin:0;color:#b0aea9;font-size:14px;">Track your Won / Lost stats, represent your country flag, and play friends in real time.</p>
+      <h3 style="margin:0 0 4px;color:var(--text-dark);">Log in to play with friends</h3>
+      <p style="margin:0;color:var(--text-body);font-size:14px;">Save your wins and losses, pick your country flag, and track your rank.</p>
     </div>
     <div style="display:flex;gap:8px;">
       <a href="{% url 'accounts:signup' %}" class="btn btn-primary">Sign Up Free</a>
-      <a href="{% url 'accounts:login' %}" class="btn btn-secondary">Log In</a>
+      <a href="{% url 'accounts:login' %}" class="btn btn-outline">Log In</a>
     </div>
   </div>
 {% endif %}
 
 {% if my_invitations %}
-  <div class="card" style="border-color:var(--amber);margin-bottom:18px;">
-    <h2 class="card-title" style="color:#ffd67a;">⚔ Pending Direct Challenges for You</h2>
+  <div class="card" style="border-color:#d99a2b;background:#fffbf0;margin-bottom:18px;">
+    <h2 class="card-title" style="color:#92400e;">Game Invites for You</h2>
     {% for g in my_invitations %}
       <div class="player-row">
         <div class="avatar avatar-sm" style="background:{{ g.creator.avatar_color }};">{{ g.creator.initials }}</div>
         <div class="player-row-info">
           <div class="player-row-name">{{ g.creator.username }} {% country_flag g.creator.country 'sm' %}</div>
-          <div class="player-row-sub">Challenged you • {{ g.time_control_label }} • Code {{ g.code }}</div>
+          <div class="player-row-sub">Invited you · {{ g.time_control_label }} · Code {{ g.code }}</div>
         </div>
         <a href="{% url 'chess:game_room' g.code %}" class="btn btn-primary btn-sm">Accept &amp; Play</a>
       </div>
@@ -40,10 +43,10 @@
 {% endif %}
 
 <div class="lobby-grid">
-  <!-- Left: Matchmaking & Create Room -->
+  <!-- Left: Start a Match -->
   <div style="display:flex;flex-direction:column;gap:18px;">
     <div class="card">
-      <h2 class="card-title">1. Choose Time Control</h2>
+      <h2 class="card-title">1. Pick a Time</h2>
       <div class="tc-grid">
         {% for tc in time_controls %}
           <button type="button" class="tc-btn {% if tc.seconds == 300 and tc.increment == 3 %}selected{% endif %}"
@@ -56,73 +59,73 @@
 
       {% if request.user.is_authenticated %}
         <button type="button" id="quickPlayBtn" class="btn btn-primary btn-lg btn-block">
-          ⚡ Quick Match (Auto-Pair Online)
+          Quick Match
         </button>
 
         <div class="queue-banner" id="queueBanner">
           <div style="display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;">
             <div class="spinner"></div>
-            <span>Searching for an opponent online...</span>
+            <span>Finding a player...</span>
           </div>
-          <button type="button" id="cancelQueueBtn" class="btn btn-secondary btn-sm">Cancel</button>
+          <button type="button" id="cancelQueueBtn" class="btn btn-outline btn-sm">Cancel</button>
         </div>
 
-        <form method="post" action="{% url 'chess:create_game' %}" style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <form method="post" action="{% url 'chess:create_game' %}" style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px;">
           {% csrf_token %}
           <input type="hidden" name="time_control" value="300" />
           <input type="hidden" name="increment" value="3" />
           <input type="hidden" name="color" value="random" />
-          <button type="submit" name="is_private" value="0" class="btn btn-secondary">
-            + Create Open Room
+          <button type="submit" name="is_private" value="0" class="btn btn-outline">
+            Create Public Room
           </button>
           <button type="submit" name="is_private" value="1" class="btn btn-outline">
-            🔒 Create Private Link
+            Create Private Link
           </button>
         </form>
       {% else %}
         <a href="{% url 'accounts:login' %}?next={% url 'chess:play' %}" class="btn btn-primary btn-lg btn-block">
-          Log In to Start Matching
+          Log In to Play
         </a>
       {% endif %}
     </div>
 
     {% if request.user.is_authenticated %}
     <div class="card">
-      <h2 class="card-title">2. Challenge a Friend Directly</h2>
+      <h2 class="card-title">2. Invite a Friend</h2>
       <form method="post" action="{% url 'chess:challenge_player' %}">
         {% csrf_token %}
         <input type="hidden" name="time_control" value="300" />
         <input type="hidden" name="increment" value="3" />
         <div style="display:flex;gap:8px;">
-          <input type="text" name="identifier" placeholder="Friend's email, mobile number, or username..." required />
-          <button type="submit" class="btn btn-primary">Send</button>
+          <input type="text" name="identifier" placeholder="Username, email, or phone" required />
+          <button type="submit" class="btn btn-primary">Invite</button>
         </div>
-        <div class="form-hint">Example: <code>sagar@demo.local</code>, <code>+919800000001</code>, or <code>Sophia_US</code></div>
+        <div class="form-hint">Type your friend's username, email, or phone number.</div>
       </form>
 
-      <hr style="border:none;border-top:1px solid var(--border-subtle);margin:16px 0;" />
+      <hr style="border:none;border-top:1px solid var(--border-light);margin:16px 0;" />
 
-      <h3 style="margin:0 0 8px;font-size:15px;">Join with Room Code</h3>
+      <h3 style="margin:0 0 8px;font-size:15px;color:var(--text-dark);">Join with Room Code</h3>
       <form method="post" action="{% url 'chess:join_by_code' %}" style="display:flex;gap:8px;">
         {% csrf_token %}
-        <input type="text" name="code" placeholder="e.g. A7K9P2" maxlength="12" style="text-transform:uppercase;letter-spacing:0.1em;font-weight:800;" required />
+        <input type="text" name="code" placeholder="Enter code (e.g. A7K9P2)" maxlength="12" style="text-transform:uppercase;letter-spacing:0.1em;font-weight:800;" required />
         <button type="submit" class="btn btn-secondary">Join</button>
       </form>
     </div>
     {% endif %}
   </div>
 
-  <!-- Right: Active / Open Rooms / Players -->
+  <!-- Right: Rooms & Players -->
   <div style="display:flex;flex-direction:column;gap:18px;">
     {% if my_active_games %}
     <div class="card">
-      <h2 class="card-title">Your Active &amp; Waiting Games</h2>
+      <h2 class="card-title">Your Games</h2>
       {% for g in my_active_games %}
         <div class="player-row">
-          {% if g.status == 'active' %}<span class="badge badge-live">LIVE</span>{% else %}<span class="badge badge-neutral">OPEN</span>{% endif %}
+          {% if g.status == 'active' %}<span class="badge badge-live">LIVE</span>{% else %}<span class="badge badge-neutral">WAITING</span>{% endif %}
           <div class="player-row-info">
             <div class="player-row-name" style="font-size:13px;">
-              Code {{ g.code }} • {{ g.time_control_label }}
+              Room {{ g.code }} · {{ g.time_control_label }}
             </div>
             <div class="player-row-sub">
               {% if g.white_player %}{{ g.white_player.username }}{% else %}Waiting{% endif %}
@@ -130,14 +133,14 @@
               {% if g.black_player %}{{ g.black_player.username }}{% else %}Waiting{% endif %}
             </div>
           </div>
-          <a href="{% url 'chess:game_room' g.code %}" class="btn btn-primary btn-sm">Resume</a>
+          <a href="{% url 'chess:game_room' g.code %}" class="btn btn-primary btn-sm">Open</a>
         </div>
       {% endfor %}
     </div>
     {% endif %}
 
     <div class="card">
-      <h2 class="card-title">Open Games Waiting for Player</h2>
+      <h2 class="card-title">Open Rooms</h2>
       {% for g in waiting_games %}
         <div class="player-row">
           <div class="avatar avatar-sm" style="background:{{ g.creator.avatar_color }};">{{ g.creator.initials }}</div>
@@ -145,17 +148,17 @@
             <div class="player-row-name">
               {{ g.creator.username }} {% country_flag g.creator.country 'sm' %}
             </div>
-            <div class="player-row-sub">{{ g.creator.country_name }} • {{ g.creator.rating }} • {{ g.time_control_label }}</div>
+            <div class="player-row-sub">{{ g.creator.country_name }} · {{ g.creator.rating }} · {{ g.time_control_label }}</div>
           </div>
           <a href="{% url 'chess:game_room' g.code %}" class="btn btn-primary btn-sm">Join</a>
         </div>
       {% empty %}
-        <p style="color:#8b8984;font-size:13px;margin:0;">No open rooms right now. Create one or challenge a player below!</p>
+        <p style="color:var(--text-muted);font-size:13.5px;margin:0;">No open rooms right now. Create one or invite a friend!</p>
       {% endfor %}
     </div>
 
     <div class="card">
-      <h2 class="card-title">Players You Can Challenge</h2>
+      <h2 class="card-title">Players</h2>
       {% for p in other_players %}
         <div class="player-row">
           <span class="{% if p.is_online %}online-dot{% else %}offline-dot{% endif %}"></span>
@@ -165,7 +168,7 @@
               <a href="{% url 'accounts:player_detail' p.username %}">{{ p.username }}</a>
               {% country_flag p.country 'sm' %}
             </div>
-            <div class="player-row-sub">{{ p.country_name }} • {{ p.rating }} • {{ p.wins }}W/{{ p.losses }}L</div>
+            <div class="player-row-sub">{{ p.country_name }} · {{ p.rating }} · <span class="stat-win">{{ p.wins }}W</span>/<span class="stat-loss">{{ p.losses }}L</span></div>
           </div>
           {% if request.user.is_authenticated %}
             <form method="post" action="{% url 'chess:challenge_player' %}">
@@ -173,7 +176,7 @@
               <input type="hidden" name="identifier" value="{{ p.username }}" />
               <input type="hidden" name="time_control" value="300" />
               <input type="hidden" name="increment" value="3" />
-              <button type="submit" class="btn btn-secondary btn-sm">Challenge</button>
+              <button type="submit" class="btn btn-outline btn-sm">Invite</button>
             </form>
           {% endif %}
         </div>

@@ -5,26 +5,26 @@
 {% block content %}
 <div class="section-header">
   <div>
-    <h1>Learn Chess Pieces &amp; Steps</h1>
+    <h1>Learn Chess Pieces</h1>
     <p style="margin:4px 0 0;color:var(--text-muted);font-size:14px;">
-      Clear guide to every chess piece (goti), its point value, legal steps, captures, and special rules.
+      Simple guide to every piece, its value, and how it moves.
     </p>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;">
-    <a href="{% url 'chess:train' %}" class="btn btn-secondary btn-sm">Practice vs AI</a>
-    <a href="{% url 'chess:puzzles' %}" class="btn btn-primary btn-sm">Solve Puzzles</a>
+    <a href="{% url 'chess:train' %}" class="btn btn-outline btn-sm">Play Computer</a>
+    <a href="{% url 'chess:puzzles' %}" class="btn btn-primary btn-sm">Try Puzzles</a>
   </div>
 </div>
 
 <!-- Step Legend -->
-<div class="card" style="padding:12px 16px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-  <strong style="font-size:13px;color:var(--charcoal);">Board Step Legend:</strong>
+<div class="card" style="padding:12px 16px;margin-bottom:18px;display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:14px 18px;">
+  <strong style="font-size:13px;color:var(--charcoal);">Map Key:</strong>
   <div class="mg-legend" style="gap:14px;">
-    <span class="mg-leg-item"><i class="mg-dot move"></i>Legal Move</span>
-    <span class="mg-leg-item"><i class="mg-dot capture"></i>Capture Enemy</span>
+    <span class="mg-leg-item"><i class="mg-dot move"></i>Can move here</span>
+    <span class="mg-leg-item"><i class="mg-dot capture"></i>Can capture</span>
     <span class="mg-leg-item"><i class="mg-dot castle"></i>Castling</span>
     <span class="mg-leg-item"><i class="mg-dot ep"></i>En Passant</span>
-    <span class="mg-leg-item"><i class="mg-dot promo"></i>Pawn Promotion</span>
+    <span class="mg-leg-item"><i class="mg-dot promo"></i>Promotion</span>
   </div>
 </div>
 
@@ -34,23 +34,23 @@
 <!-- Special Rules & Opening Principles -->
 <div class="grid-2">
   <div class="card">
-    <h2 class="card-title">Special Rules (Must Know)</h2>
-    <ul style="color:var(--text-body);font-size:14px;padding-left:18px;margin:0;display:flex;flex-direction:column;gap:9px;">
-      <li><strong>Castling (O-O / O-O-O):</strong> Once per game, move your King 2 squares toward an unmoved Rook; the Rook jumps next to the King. Path must be empty, King cannot start in, cross, or end in check.</li>
-      <li><strong>En Passant (EP):</strong> When an enemy pawn advances 2 squares from its starting row and lands right beside your pawn, you may capture it diagonally on the very next turn as if it had moved only 1 square.</li>
-      <li><strong>Pawn Promotion (★):</strong> When your pawn reaches the opposite end (rank 8 for White, rank 1 for Black), immediately upgrade it to a <strong>Queen, Rook, Bishop, or Knight</strong>.</li>
-      <li><strong>Check &amp; Checkmate:</strong> If a King is attacked, it is in <strong>Check</strong> and must escape immediately. If no legal move removes the attack, it is <strong>Checkmate</strong> and the game ends.</li>
-      <li><strong>Draws:</strong> Stalemate (no legal moves while not in check), threefold repetition, insufficient material, 50-move rule, or mutual agreement.</li>
+    <h2 class="card-title">Special Rules</h2>
+    <ul style="color:var(--text-body);font-size:14px;line-height:1.65;padding-left:18px;margin:0;display:flex;flex-direction:column;gap:9px;">
+      <li><strong>Castling:</strong> Move your King 2 squares toward a Rook that hasn't moved. The Rook jumps over beside it. You can't do this if the King is attacked or the path is blocked.</li>
+      <li><strong>En Passant:</strong> If an enemy pawn jumps 2 squares and lands right next to yours, you can capture it diagonally on the very next turn.</li>
+      <li><strong>Pawn Promotion:</strong> When your pawn reaches the far side of the board, turn it into a <strong>Queen, Rook, Bishop, or Knight</strong>.</li>
+      <li><strong>Check &amp; Checkmate:</strong> If your King is attacked, that's <strong>Check</strong> — you must move to safety. If there's no way out, it's <strong>Checkmate</strong> and the game is over.</li>
+      <li><strong>Draws:</strong> A tie happens if a player has no legal moves (not in check), the same position repeats 3 times, neither side has enough pieces to win, or both players agree.</li>
     </ul>
   </div>
   <div class="card">
-    <h2 class="card-title">Opening Principles (Win More Games)</h2>
-    <ul style="color:var(--text-body);font-size:14px;padding-left:18px;margin:0;display:flex;flex-direction:column;gap:9px;">
-      <li><strong>1. Control the Center:</strong> Push pawns to <code>e4</code>/<code>d4</code> (or <code>e5</code>/<code>d5</code>) to control key central squares.</li>
-      <li><strong>2. Develop Minor Pieces First:</strong> Bring out both <strong>Knights</strong> and <strong>Bishops</strong> toward the center before moving the Queen.</li>
-      <li><strong>3. Castle Early:</strong> Keep your King tucked safely behind pawns and connect your Rooks.</li>
-      <li><strong>4. Don't Move Twice Unnecessarily:</strong> Develop a new piece each turn instead of repeating moves in the opening.</li>
-      <li><strong>5. Watch Every Threat:</strong> Before clicking your move, check what enemy pieces attack your square!</li>
+    <h2 class="card-title">Simple Tips to Win More</h2>
+    <ul style="color:var(--text-body);font-size:14px;line-height:1.65;padding-left:18px;margin:0;display:flex;flex-direction:column;gap:9px;">
+      <li><strong>1. Take the middle:</strong> Move a center pawn (like <code>e4</code> or <code>d4</code>) early to give your pieces space.</li>
+      <li><strong>2. Bring out Knights &amp; Bishops:</strong> Get your small pieces into the game before moving your Queen too far.</li>
+      <li><strong>3. Castle early:</strong> Tuck your King behind pawns to keep it safe.</li>
+      <li><strong>4. Move different pieces:</strong> Try not to move the same piece twice at the start.</li>
+      <li><strong>5. Look before you click:</strong> Check if your opponent can capture the piece you're about to move.</li>
     </ul>
   </div>
 </div>

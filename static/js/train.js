@@ -257,20 +257,21 @@
     }
 
     if (checkBanner) {
+      let nextCls = "check-alert-banner";
+      let nextTxt = "";
       if (out.over) {
-        checkBanner.className = "check-alert-banner show game-over";
-        checkBanner.textContent = out.result === "1/2-1/2"
+        nextCls = "check-alert-banner show game-over";
+        nextTxt = out.result === "1/2-1/2"
           ? `½ Draw — ${out.reason}`
           : (out.reason === "checkmate" ? "♛ CHECKMATE!" : `Game Over (${out.reason})`);
       } else if (checkSq) {
-        checkBanner.className = "check-alert-banner show in-check";
-        checkBanner.textContent = game.turn === playerColor
+        nextCls = "check-alert-banner show in-check";
+        nextTxt = game.turn === playerColor
           ? "⚠ CHECK! Protect your King!"
           : "⚠ CHECK! Bot King is under attack!";
-      } else {
-        checkBanner.className = "check-alert-banner";
-        checkBanner.textContent = "";
       }
+      if (checkBanner.className !== nextCls) checkBanner.className = nextCls;
+      if (checkBanner.textContent !== nextTxt) checkBanner.textContent = nextTxt;
     }
 
     if (out.over) {

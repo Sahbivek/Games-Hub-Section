@@ -272,7 +272,7 @@
     </div>
     {% for lp in top_players %}
       <a href="{% url 'accounts:player_detail' lp.player.username %}" class="player-row">
-        <div style="width:26px;font-weight:900;color:#8b8984;text-align:center;">
+        <div style="width:26px;font-weight:800;color:var(--text-muted);text-align:center;">
           #{{ forloop.counter }}
         </div>
         <div class="avatar avatar-sm" style="background:{{ lp.player.avatar_color }};">{{ lp.player.initials }}</div>

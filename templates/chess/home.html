@@ -7,47 +7,47 @@
   <div class="hero-board-wrap" id="heroBoardPreview"></div>
 
   <div>
-    <h1 class="hero-title">Play Chess Online<br />Without Delay!</h1>
+    <h1 class="hero-title">Play Chess Online</h1>
     <p class="hero-sub">
-      Connect instantly with friends via <strong>Email</strong> or <strong>Mobile Number</strong>.
-      Real-time WebSocket gameplay, country flags, live clocks, and full Win / Loss ELO rankings.
+      Play with friends or practice on your own — free, fast, and easy to use.
+      See live timers, country flags, and your win/loss score.
     </p>
 
     <div class="hero-stats">
       <div>
         <div class="hero-stat-num">{{ total_players }}</div>
-        <div class="hero-stat-label">Registered Players</div>
+        <div class="hero-stat-label">Players</div>
       </div>
       <div>
         <div class="hero-stat-num">{{ ACTIVE_GAMES_COUNT }}</div>
-        <div class="hero-stat-label">Live Games Now</div>
+        <div class="hero-stat-label">Live Now</div>
       </div>
       <div>
         <div class="hero-stat-num">{{ total_games }}</div>
-        <div class="hero-stat-label">Games Finished</div>
+        <div class="hero-stat-label">Games Played</div>
       </div>
     </div>
 
     <div class="hero-actions">
       <a href="{% url 'chess:play' %}" class="btn btn-primary hero-cta-btn">
-        <svg width="36" height="36" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="7" r="3.5" fill="#fff"/><path d="M7 19l2.2-8h5.6l2.2 8H7Z" fill="#e9f6d8"/><rect x="5" y="18.5" width="14" height="2.8" rx="1" fill="#fff"/></svg>
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="7" r="3.5" fill="#fff"/><path d="M7 19l2.2-8h5.6l2.2 8H7Z" fill="#e9f6d8"/><rect x="5" y="18.5" width="14" height="2.8" rx="1" fill="#fff"/></svg>
         <div>
           <strong>Play Online</strong>
-          <span>Zero-lag 2-player match with country flags</span>
+          <span>Challenge a friend or find a player now</span>
         </div>
       </a>
       <a href="{% url 'chess:train' %}" class="btn btn-secondary hero-cta-btn">
-        <svg width="36" height="36" viewBox="0 0 24 24" fill="none"><rect x="4" y="6" width="16" height="12" rx="3" fill="#b0aea9"/><circle cx="9.5" cy="11.5" r="1.7" fill="#262421"/><circle cx="14.5" cy="11.5" r="1.7" fill="#262421"/><path d="M9 15h6" stroke="#262421" stroke-width="1.8" stroke-linecap="round"/><path d="M12 3v3" stroke="#81b64c" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none"><rect x="4" y="6" width="16" height="12" rx="3" fill="#d7d3cb"/><circle cx="9.5" cy="11.5" r="1.7" fill="#262421"/><circle cx="14.5" cy="11.5" r="1.7" fill="#262421"/><path d="M9 15h6" stroke="#262421" stroke-width="1.8" stroke-linecap="round"/><path d="M12 3v3" stroke="#5e9e73" stroke-width="2" stroke-linecap="round"/></svg>
         <div>
           <strong>Play Computer</strong>
-          <span>Practice vs Easy, Medium, or Hard AI</span>
+          <span>Practice at Easy, Medium, or Hard</span>
         </div>
       </a>
       <a href="{% url 'chess:learn' %}" class="btn btn-outline hero-cta-btn">
-        <svg width="36" height="36" viewBox="0 0 24 24" fill="none"><path d="M12 4L2 9l10 5 10-5-10-5Z" fill="#3b6e4c"/><path d="M6 11.5v5c0 1.4 2.7 3 6 3s6-1.6 6-3v-5l-6 3-6-3Z" fill="#294e35"/><path d="M21 10v6" stroke="#c99b3b" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="M12 4L2 9l10 5 10-5-10-5Z" fill="#3b6e4c"/><path d="M6 11.5v5c0 1.4 2.7 3 6 3s6-1.6 6-3v-5l-6 3-6-3Z" fill="#294e35"/><path d="M21 10v6" stroke="#c99b3b" stroke-width="2" stroke-linecap="round"/></svg>
         <div>
-          <strong>Learn Piece Moves</strong>
-          <span>Clear step-by-step guide for every chess piece</span>
+          <strong>Learn Moves</strong>
+          <span>Simple guide for every chess piece</span>
         </div>
       </a>
     </div>
@@ -56,32 +56,34 @@
 
 <div class="grid-2">
   <div class="card">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-      <h2 class="card-title" style="margin:0;">Top Ranked Players</h2>
-      <a href="{% url 'chess:community' %}" style="font-size:13px;font-weight:700;color:var(--green);">Full Leaderboard →</a>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+      <h2 class="card-title" style="margin:0;">Top Players</h2>
+      <a href="{% url 'chess:community' %}" style="font-size:13px;font-weight:700;color:var(--green);">See all →</a>
     </div>
     {% for p in top_players %}
       <a href="{% url 'accounts:player_detail' p.username %}" class="player-row">
-        <div style="width:22px;font-weight:900;color:#8b8984;text-align:center;">{{ forloop.counter }}</div>
+        <div style="width:22px;font-weight:800;color:var(--text-muted);text-align:center;">{{ forloop.counter }}</div>
         <div class="avatar avatar-sm" style="background:{{ p.avatar_color }};">{{ p.initials }}</div>
         <div class="player-row-info">
           <div class="player-row-name">
             {{ p.username }}
             {% country_flag p.country 'sm' %}
           </div>
-          <div class="player-row-sub">{{ p.country_name }} • <span style="color:#9fe05f;">{{ p.wins }}W</span> / <span style="color:#ff8e7e;">{{ p.losses }}L</span> / {{ p.draws }}D</div>
+          <div class="player-row-sub">
+            {{ p.country_name }} · <span class="stat-win">{{ p.wins }}W</span> / <span class="stat-loss">{{ p.losses }}L</span> / <span class="stat-draw">{{ p.draws }}D</span>
+          </div>
         </div>
-        <div style="font-weight:900;font-size:15px;">{{ p.rating }}</div>
+        <div style="font-weight:800;font-size:15px;color:var(--text-dark);">{{ p.rating }}</div>
       </a>
     {% empty %}
-      <p style="color:#8b8984;margin:0;">Sign up to claim the #1 spot!</p>
+      <p style="color:var(--text-muted);margin:0;">No players yet. Sign up to be first!</p>
     {% endfor %}
   </div>
 
   <div class="card">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-      <h2 class="card-title" style="margin:0;">Live Games Right Now</h2>
-      <a href="{% url 'chess:watch' %}" style="font-size:13px;font-weight:700;color:var(--green);">Watch All →</a>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+      <h2 class="card-title" style="margin:0;">Live Games</h2>
+      <a href="{% url 'chess:watch' %}" style="font-size:13px;font-weight:700;color:var(--green);">Watch all →</a>
     </div>
     {% for g in live_games %}
       <a href="{% url 'chess:game_room' g.code %}" class="player-row">
@@ -89,17 +91,17 @@
         <div class="player-row-info">
           <div class="player-row-name" style="font-size:13px;">
             {% if g.white_player %}{% country_flag g.white_player.country 'sm' %} {{ g.white_player.username }}{% endif %}
-            <span style="color:#8b8984;">vs</span>
+            <span style="color:var(--text-muted);font-weight:600;">vs</span>
             {% if g.black_player %}{% country_flag g.black_player.country 'sm' %} {{ g.black_player.username }}{% endif %}
           </div>
-          <div class="player-row-sub">{{ g.time_control_label }} • Move {{ g.move_count }}</div>
+          <div class="player-row-sub">{{ g.time_control_label }} · Move {{ g.move_count }}</div>
         </div>
-        <span class="btn btn-secondary btn-sm">Watch</span>
+        <span class="btn btn-outline btn-sm">Watch</span>
       </a>
     {% empty %}
-      <div style="text-align:center;padding:24px 10px;color:#8b8984;">
-        No live games at this moment.<br />
-        <a href="{% url 'chess:play' %}" class="btn btn-primary btn-sm" style="margin-top:12px;">Start the First Match</a>
+      <div style="text-align:center;padding:28px 12px;color:var(--text-muted);font-size:14px;">
+        No games happening right now.<br />
+        <a href="{% url 'chess:play' %}" class="btn btn-primary btn-sm" style="margin-top:12px;">Start a Game</a>
       </div>
     {% endfor %}
   </div>
@@ -108,7 +110,7 @@
 
 {% block extra_js %}
 <script src="{% static 'js/pieces.js' %}?v=premium-7"></script>
-<script src="{% static 'js/chess-board.js' %}?v=premium-8"></script>
+<script src="{% static 'js/chess-board.js' %}?v=clean-3"></script>
 <script>
   new ChessBoardUI(document.getElementById('heroBoardPreview'), {
     interactive: false,

@@ -4,10 +4,13 @@
 
 {% block content %}
 <div class="section-header">
-  <h1>Tactical Chess Puzzles</h1>
-  <div style="display:flex;gap:14px;font-weight:800;font-size:14px;">
+  <div>
+    <h1>Puzzles</h1>
+    <p style="margin:4px 0 0;color:var(--text-muted);font-size:14px;">Spot the best move to sharpen your game.</p>
+  </div>
+  <div style="display:flex;gap:14px;font-weight:700;font-size:14px;color:var(--text-dark);">
     <span>Solved: <strong id="puzzleSolvedCount" style="color:var(--green);">0</strong></span>
-    <span>Streak: <strong id="puzzleStreak" style="color:var(--amber);">0</strong> 🔥</span>
+    <span>Streak: <strong id="puzzleStreak" style="color:#b45309;">0</strong> 🔥</span>
   </div>
 </div>
 
@@ -16,17 +19,17 @@
     <div id="puzzleBoard"></div>
   </div>
   <div class="card">
-    <h2 id="puzzleTitle" class="card-title" style="font-size:22px;">Loading...</h2>
-    <div id="puzzleMeta" style="color:#b0aea9;font-size:13px;font-weight:700;margin-bottom:14px;"></div>
-    <div id="puzzleFeedback" class="alert alert-info" style="margin-bottom:14px;">Find the winning move!</div>
-    <div id="puzzleHintText" style="display:none;background:rgba(245,158,11,0.12);border-left:3px solid var(--amber);padding:10px 12px;border-radius:6px;font-size:13px;margin-bottom:14px;"></div>
+    <h2 id="puzzleTitle" class="card-title" style="font-size:21px;">Loading...</h2>
+    <div id="puzzleMeta" style="color:var(--text-muted);font-size:13px;font-weight:600;margin-bottom:14px;"></div>
+    <div id="puzzleFeedback" class="alert alert-info" style="margin-bottom:14px;">Find the best move!</div>
+    <div id="puzzleHintText" style="display:none;background:#fffbf0;border-left:3px solid #d97706;color:var(--text-dark);padding:10px 12px;border-radius:6px;font-size:13.5px;margin-bottom:14px;"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-      <button type="button" id="puzzleHintBtn" class="btn btn-secondary">💡 Hint</button>
-      <button type="button" id="puzzleRetryBtn" class="btn btn-outline">↻ Retry</button>
+      <button type="button" id="puzzleHintBtn" class="btn btn-outline">Hint</button>
+      <button type="button" id="puzzleRetryBtn" class="btn btn-outline">Try Again</button>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
       <button type="button" id="puzzlePrevBtn" class="btn btn-secondary">← Previous</button>
-      <button type="button" id="puzzleNextBtn" class="btn btn-primary">Next Puzzle →</button>
+      <button type="button" id="puzzleNextBtn" class="btn btn-primary">Next →</button>
     </div>
   </div>
 </div>
@@ -36,6 +39,6 @@
 <script>window.PUZZLES_DATA = {{ puzzles_json|safe }};</script>
 <script src="{% static 'js/pieces.js' %}?v=premium-7"></script>
 <script src="{% static 'js/chess-lite.js' %}?v=premium-7"></script>
-<script src="{% static 'js/chess-board.js' %}?v=premium-8"></script>
+<script src="{% static 'js/chess-board.js' %}?v=clean-3"></script>
 <script src="{% static 'js/puzzles.js' %}?v=premium-7"></script>
 {% endblock %}

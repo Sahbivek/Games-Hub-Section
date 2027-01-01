@@ -1,16 +1,19 @@
 {% extends "base.html" %}
 {% load chess_tags %}
-{% block title %}Community &amp; Leaderboard — ChessArena{% endblock %}
+{% block title %}Players — ChessArena{% endblock %}
 
 {% block content %}
 <div class="section-header">
-  <h1>Community Leaderboard</h1>
+  <div>
+    <h1>Players &amp; Rankings</h1>
+    <p style="margin:4px 0 0;color:var(--text-muted);font-size:14px;">Find friends, filter by country, and see who is on top.</p>
+  </div>
   <span class="badge badge-neutral">{{ players|length }} Players</span>
 </div>
 
 <div class="card" style="margin-bottom:18px;">
   <form method="get" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-    <input type="text" name="q" value="{{ search_q }}" placeholder="Search by username, email, or mobile number..." style="flex:1;min-width:220px;" />
+    <input type="text" name="q" value="{{ search_q }}" placeholder="Search by name, email, or phone..." style="flex:1;min-width:220px;" />
     <select name="country" style="width:auto;min-width:190px;">
       <option value="">All Countries</option>
       {% for code, name in country_options %}
@@ -19,7 +22,7 @@
     </select>
     <button type="submit" class="btn btn-primary btn-sm">Filter</button>
     {% if country_filter or search_q %}
-      <a href="{% url 'chess:community' %}" class="btn btn-secondary btn-sm">Clear</a>
+      <a href="{% url 'chess:community' %}" class="btn btn-outline btn-sm">Reset</a>
     {% endif %}
   </form>
 </div>
@@ -32,10 +35,10 @@
           <th>#</th>
           <th>Player</th>
           <th>Country</th>
-          <th>Rating</th>
+          <th>Score</th>
           <th>Won</th>
           <th>Lost</th>
-          <th>Drawn</th>
+          <th>Draw</th>
           <th>Win %</th>
           <th></th>
         </tr>
@@ -43,26 +46,26 @@
       <tbody>
         {% for p in players %}
         <tr>
-          <td style="font-weight:900;color:{% if forloop.counter == 1 %}var(--green){% elif forloop.counter == 2 %}var(--charcoal){% elif forloop.counter == 3 %}var(--green-bright){% else %}var(--text-muted){% endif %};">
+          <td style="font-weight:800;color:{% if forloop.counter == 1 %}var(--green){% elif forloop.counter == 2 %}var(--charcoal){% elif forloop.counter == 3 %}#92400e{% else %}var(--text-muted){% endif %};">
             {{ forloop.counter }}
           </td>
           <td>
-            <a href="{% url 'accounts:player_detail' p.username %}" style="display:flex;align-items:center;gap:9px;font-weight:800;">
+            <a href="{% url 'accounts:player_detail' p.username %}" style="display:flex;align-items:center;gap:9px;font-weight:700;color:var(--text-dark);">
               <span class="avatar avatar-sm" style="background:{{ p.avatar_color }};">{{ p.initials }}</span>
               <span>{{ p.username }}</span>
             </a>
           </td>
           <td>
-            <span style="display:inline-flex;align-items:center;gap:7px;">
+            <span style="display:inline-flex;align-items:center;gap:7px;color:var(--text-body);">
               {% country_flag p.country 'sm' %}
               <span>{{ p.country_name }}</span>
             </span>
           </td>
-          <td style="font-weight:900;font-size:15px;">{{ p.rating }}</td>
-          <td style="color:#9fe05f;font-weight:800;">{{ p.wins }}</td>
-          <td style="color:#ff8e7e;font-weight:800;">{{ p.losses }}</td>
-          <td style="color:#b5b3ae;font-weight:700;">{{ p.draws }}</td>
-          <td>{{ p.win_rate }}%</td>
+          <td style="font-weight:800;font-size:15px;color:var(--text-dark);">{{ p.rating }}</td>
+          <td class="stat-win">{{ p.wins }}</td>
+          <td class="stat-loss">{{ p.losses }}</td>
+          <td class="stat-draw">{{ p.draws }}</td>
+          <td style="color:var(--text-body);">{{ p.win_rate }}%</td>
           <td>
             {% if request.user.is_authenticated and request.user.id != p.id %}
               <form method="post" action="{% url 'chess:challenge_player' %}">
@@ -70,13 +73,13 @@
                 <input type="hidden" name="identifier" value="{{ p.username }}" />
                 <input type="hidden" name="time_control" value="300" />
                 <input type="hidden" name="increment" value="3" />
-                <button type="submit" class="btn btn-primary btn-sm">Challenge</button>
+                <button type="submit" class="btn btn-primary btn-sm">Invite</button>
               </form>
             {% endif %}
           </td>
         </tr>
         {% empty %}
-        <tr><td colspan="9" style="text-align:center;color:#8b8984;padding:24px;">No players matched your filter.</td></tr>
+        <tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:24px;">No players found. Try another search.</td></tr>
         {% endfor %}
       </tbody>
     </table>

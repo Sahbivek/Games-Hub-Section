@@ -334,23 +334,24 @@
       }
     }
 
-    // Prominent Check / Checkmate / Draw Alert Banner
+    // Prominent Check / Checkmate / Draw Alert Banner (update only on change to prevent flicker)
     if (els.checkBanner) {
+      let nextCls = "check-alert-banner";
+      let nextTxt = "";
       if (isFinished) {
-        els.checkBanner.className = "check-alert-banner show game-over";
-        els.checkBanner.textContent = state.result === "1/2-1/2"
+        nextCls = "check-alert-banner show game-over";
+        nextTxt = state.result === "1/2-1/2"
           ? `½ Draw — ${state.reason_label || state.result_reason}`
           : `♛ ${state.reason_label === "Checkmate" ? "CHECKMATE!" : (state.reason_label || "Game Over")} ${state.winner_username ? `• ${state.winner_username} Won` : ""}`;
       } else if (state.check_square) {
         const checkedMyKing = !!(state.viewer_color && state.viewer_color === state.turn);
-        els.checkBanner.className = "check-alert-banner show in-check";
-        els.checkBanner.textContent = checkedMyKing
+        nextCls = "check-alert-banner show in-check";
+        nextTxt = checkedMyKing
           ? "⚠ CHECK! Protect your King!"
           : `⚠ ${state.turn === "w" ? "White" : "Black"} King is in CHECK!`;
-      } else {
-        els.checkBanner.className = "check-alert-banner";
-        els.checkBanner.textContent = "";
       }
+      if (els.checkBanner.className !== nextCls) els.checkBanner.className = nextCls;
+      if (els.checkBanner.textContent !== nextTxt) els.checkBanner.textContent = nextTxt;
     }
 
     if (els.resignBtn) els.resignBtn.disabled = !(isActive && isPlayer);

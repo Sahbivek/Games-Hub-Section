@@ -4,12 +4,12 @@
 
 {% block content %}
 <div class="waiting-banner" id="waitingBanner" style="display:{% if game.status == 'waiting' %}block{% else %}none{% endif %};">
-  <div style="font-weight:800;font-size:17px;">Waiting for your opponent to join…</div>
-  <div style="font-size:13px;color:#cfcdc8;margin-top:3px;">Share this room code or link with your friend — the match begins the instant they open it!</div>
+  <div style="font-weight:800;font-size:17px;">Waiting for a friend to join…</div>
+  <div style="font-size:13px;color:rgba(255,255,255,0.82);margin-top:3px;">Share this code or link — the game starts as soon as they open it.</div>
   <div class="share-code-box">
     <span class="code-pill">{{ game.code }}</span>
     <button type="button" id="copyLinkBtn" class="btn btn-primary btn-sm">Copy Link</button>
-    <a href="{% url 'chess:play' %}" class="btn btn-secondary btn-sm">Back to Lobby</a>
+    <a href="{% url 'chess:play' %}" class="btn btn-secondary btn-sm">Back to Play</a>
   </div>
 </div>
 
@@ -59,7 +59,7 @@
     <div class="panel-header">
       <div>
         <h3 id="gameStatusText">Connecting...</h3>
-        <div style="font-size:11px;color:#8b8984;font-weight:700;">Room {{ game.code }} • {{ game.time_control_label }} ({{ game.time_category }})</div>
+        <div style="font-size:11.5px;color:var(--text-muted);font-weight:600;">Room {{ game.code }} · {{ game.time_control_label }}</div>
       </div>
       <span class="latency-pill" id="latencyPill">● Connecting</span>
     </div>
@@ -99,8 +99,8 @@
         <button type="submit" class="btn btn-primary btn-sm">Send</button>
       </form>
       {% else %}
-      <div style="padding:10px;font-size:12px;color:#8b8984;text-align:center;">
-        <a href="{% url 'accounts:login' %}" style="color:var(--green);font-weight:700;">Log in</a> to chat with players.
+      <div style="padding:10px;font-size:12.5px;color:var(--text-muted);text-align:center;">
+        <a href="{% url 'accounts:login' %}" style="color:var(--green);font-weight:700;">Log in</a> to send messages.
       </div>
       {% endif %}
     </div>
@@ -114,8 +114,8 @@
     </div>
 
     <div class="game-controls">
-      <button type="button" id="drawBtn" class="btn btn-secondary btn-sm" {% if is_spectator %}disabled{% endif %}>½ Draw</button>
-      <button type="button" id="resignBtn" class="btn btn-danger btn-sm" {% if is_spectator %}disabled{% endif %}>🏳 Resign</button>
+      <button type="button" id="drawBtn" class="btn btn-outline btn-sm" {% if is_spectator %}disabled{% endif %}>Offer Draw</button>
+      <button type="button" id="resignBtn" class="btn btn-danger btn-sm" {% if is_spectator %}disabled{% endif %}>Resign</button>
       <a href="{% url 'chess:play' %}" class="btn btn-outline btn-sm">New</a>
     </div>
   </aside>
@@ -150,6 +150,6 @@
 </script>
 <script src="{% static 'js/pieces.js' %}?v=premium-7"></script>
 <script src="{% static 'js/chess-lite.js' %}?v=premium-7"></script>
-<script src="{% static 'js/chess-board.js' %}?v=premium-8"></script>
-<script src="{% static 'js/game-ws.js' %}?v=premium-7"></script>
+<script src="{% static 'js/chess-board.js' %}?v=clean-3"></script>
+<script src="{% static 'js/game-ws.js' %}?v=clean-3"></script>
 {% endblock %}
