@@ -241,7 +241,11 @@ def game_room_view(request, code):
                 ChessGame.objects.select_for_update(),
                 code=norm_code,
             )
-            if game.status == "waiting" and request.user.id not in (game.white_player_id, game.black_player_id):
+            if (
+                game.status == "waiting"
+                and request.user.id not in (game.white_player_id, game.black_player_id)
+                and (game.invited_player_id is None or game.invited_player_id == request.user.id)
+            ):
                 if game.white_player_id is None:
                     game.white_player = request.user
                     game.white_rating_before = request.user.rating

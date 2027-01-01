@@ -70,8 +70,8 @@ class AuthAndPagesTest(TestCase):
                 "username": "mobileonly",
                 "phone_number": "+9779812345678",
                 "country": "NP",
-                "password1": "secret12",
-                "password2": "secret12",
+                "password1": "ChessArena!9482",
+                "password2": "ChessArena!9482",
             },
         )
         self.assertEqual(r.status_code, 302)
@@ -159,6 +159,43 @@ class AuthAndPagesTest(TestCase):
         g = ChessGame.objects.first()
         self.assertIsNotNone(g)
         self.assertEqual(g.invited_player, self.phone_user)
+
+    def test_direct_challenge_seat_restricted_to_invited_player(self):
+        intruder = Player.objects.create_user(
+            username="intruder",
+            email="intruder@example.com",
+            password="password123",
+            country="US",
+        )
+        game = ChessGame.objects.create(
+            creator=self.email_user,
+            white_player=self.email_user,
+            black_player=None,
+            invited_player=self.phone_user,
+            status="waiting",
+            time_control_seconds=300,
+            increment_seconds=0,
+            white_time_left=300,
+            black_time_left=300,
+            is_private=True,
+        )
+
+        c = Client()
+        c.force_login(intruder)
+        resp = c.get(reverse("chess:game_room", args=[game.code]))
+        self.assertEqual(resp.status_code, 200)
+        game.refresh_from_db()
+        self.assertEqual(game.status, "waiting")
+        self.assertIsNone(game.black_player_id)
+        self.assertTrue(resp.context["is_spectator"])
+
+        c.force_login(self.phone_user)
+        resp = c.get(reverse("chess:game_room", args=[game.code]))
+        self.assertEqual(resp.status_code, 200)
+        game.refresh_from_db()
+        self.assertEqual(game.status, "active")
+        self.assertEqual(game.black_player_id, self.phone_user.id)
+        self.assertFalse(resp.context["is_spectator"])
 
     def test_elo_and_scholars_mate_engine(self):
         nw, nb, dw, db = calculate_elo(1200, 1200, 1.0)
